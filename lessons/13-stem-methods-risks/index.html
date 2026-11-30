@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Методи дослідження. Оцінювання ризиків</title>
+<meta name="description" content="STEM-проєкт: як обрати метод дослідження, оцінити ризик за ймовірністю й впливом і скласти реєстр ризиків.">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+/* Ідея: штаб проєкту «Розумна теплиця» — дослідник обирає інструменти, а потім розкладає картки ризиків на матриці 3×3, як на штабній карті */
+:root{--accent:var(--lime)}
+.methods{display:grid;gap:10px}
+@media(min-width:640px){.methods{grid-template-columns:1fr 1fr}}
+.method{border:2px solid var(--ink);border-radius:14px;padding:12px 14px;background:var(--card);box-shadow:4px 4px 0 var(--line)}
+.method b{display:block;font-size:17px}
+.method span{color:var(--muted);font-size:15px}
+.deck{border:2px solid var(--ink);border-radius:16px;padding:16px;background:var(--card);box-shadow:6px 6px 0 var(--line)}
+.deck .bar{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin:6px 0 12px}
+.deck .bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.risk-text{font-size:18px;font-weight:600;margin:0 0 12px}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.pick button{border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pick button:disabled{cursor:default}
+.matrix-wrap{display:grid;grid-template-columns:auto 1fr;gap:6px;align-items:stretch;margin-top:8px}
+.matrix-y{writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;font-size:13px;font-weight:700;color:var(--muted)}
+.matrix{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.cell{min-height:70px;border-radius:10px;padding:6px;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;color:#15171a;position:relative}
+.cell small{position:absolute;right:6px;bottom:4px;font-size:11px;opacity:.7}
+.cell.low{background:#c9efd0}.cell.medium{background:#ffe08a}.cell.high{background:#ffb3b3}
+.cell .dot{width:26px;height:26px;border-radius:50%;background:#15171a;color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center}
+.cell .dot.miss{background:#d6334a}
+.matrix-x{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center;font-size:12px;color:var(--muted);margin-top:4px}
+.axis-title{text-align:center;font-size:13px;font-weight:700;color:var(--muted)}
+.lvl{display:inline-block;border-radius:999px;padding:1px 10px;font-weight:800;font-size:13px;color:#15171a}
+.lvl.low{background:#c9efd0}.lvl.medium{background:#ffe08a}.lvl.high{background:#ffb3b3}
+.reg-row{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.reg-row .grid{margin-top:6px}
+.out{white-space:pre-wrap;border:2px dashed var(--line);border-radius:12px;padding:10px 12px;min-height:3em;margin-top:10px}
+.checks{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0 8px}
+.checks label{display:flex;gap:6px;align-items:center;font-size:15px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html#stem">← До курсу «STEM-проєкт»</a>
+  <header class="hero">
+    <small>Заняття 13 · STEM-проєкт: від ідеї до втілення · 10 клас</small>
+    <h1>Методи дослідження. Оцінювання ризиків</h1>
+    <p>Ти — дослідник чи дослідниця в штабі проєкту «Розумна теплиця». Обери, як перевіряти гіпотезу, і розклади ризики на карті ще до того, як вони трапляться.</p>
+    <div class="score" aria-live="polite">Бали: <span data-score>0</span> / <span data-max>0</span></div>
+  </header>
+  <nav class="tabs" aria-label="Розділи">
+    <button data-tab="theory">1. Методи і ризики</button>
+    <button data-tab="methods" data-break="5">2. Обери метод</button>
+    <button data-tab="matrix">3. Карта ризиків</button>
+    <button data-tab="strategy">4. Що робити з ризиком</button>
+    <button data-tab="register">5. Мій реєстр</button>
+    <button data-tab="quiz-tab">6. Перевір себе</button>
+    <button data-tab="final">Підсумок</button>
+  </nav>
+
+  <section class="panel" id="theory">
+    <div class="card">
+      <h2>Метод — це спосіб отримати відповідь</h2>
+      <p class="lead">На минулих заняттях ти сформулював чи сформулювала гіпотезу. Тепер треба вирішити, як її перевірити. Метод обирають під питання, а не навпаки.</p>
+      <div class="methods">
+        <div class="method"><b>🔬 Експеримент</b><span>Змінюєш один чинник і порівнюєш із контрольною групою. Відповідає на питання «чи впливає X на Y?».</span></div>
+        <div class="method"><b>📏 Вимірювання</b><span>Отримуєш число приладом: температура, вологість, час, маса. Дає точні кількісні дані.</span></div>
+        <div class="method"><b>👀 Спостереження</b><span>Фіксуєш, що відбувається, нічого не змінюючи. Потрібен план: що, коли й як записувати.</span></div>
+        <div class="method"><b>📋 Опитування та інтерв'ю</b><span>Дізнаєшся думки, звички й потреби людей. Анкета — для багатьох, інтерв'ю — для глибини.</span></div>
+        <div class="method"><b>📚 Аналіз джерел</b><span>Шукаєш, що вже відомо: статті, довідники, відкриті дані. Не треба перевіряти те, що давно досліджено.</span></div>
+        <div class="method"><b>🧩 Моделювання</b><span>Перевіряєш ідею на моделі чи симуляції, коли реальний дослід дорогий або небезпечний.</span></div>
+      </div>
+      <div class="tip"><b>Чесний експеримент:</b> змінюй лише один чинник, май контрольну групу й повторюй вимірювання кілька разів. Інакше не зрозуміло, що саме дало результат.</div>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Ризик = ймовірність × вплив</h3>
+        <p>Ризик — подія, яка може статися і зашкодити проєкту. Оціни дві речі від 1 до 3:</p>
+        <ul class="tight">
+          <li><b>Ймовірність:</b> 1 — малоймовірно, 2 — можливо, 3 — майже напевно.</li>
+          <li><b>Вплив:</b> 1 — дрібна незручність, 2 — затримка на тиждень, 3 — проєкт зупиниться.</li>
+        </ul>
+        <p>Добуток дає рівень: <span class="lvl low">1–2 низький</span> <span class="lvl medium">3–4 середній</span> <span class="lvl high">6–9 високий</span></p>
+      </div>
+      <div class="card">
+        <h3>Чотири стратегії</h3>
+        <ul class="tight">
+          <li><b>Уникнути</b> — змінити план так, щоб подія не могла статися.</li>
+          <li><b>Зменшити</b> — знизити ймовірність або вплив (запас, перевірка, захист).</li>
+          <li><b>Передати</b> — перекласти наслідки на іншу сторону: гарантія, страховка, підрядник.</li>
+          <li><b>Прийняти</b> — свідомо залишити низький ризик і просто стежити за ним.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="methods">
+    <div class="card">
+      <h2>Обери метод під питання</h2>
+      <p class="lead">Для кожного дослідницького питання команди обери найдоречніший метод. Уважно: в одному питанні дослід зовсім не потрібен.</p>
+      <div id="method-sort"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="matrix">
+    <div class="card">
+      <h2>Карта ризиків</h2>
+      <p class="lead">Прочитай картку ризику, знайди в тексті підказки про ймовірність і вплив, обери значення й поклади картку на карту.</p>
+      <div class="deck">
+        <div class="progress" id="rk-progress"></div>
+        <div class="bar"><i id="rk-bar" style="width:0"></i></div>
+        <p class="risk-text" id="rk-text"></p>
+        <div><b>Ймовірність</b></div>
+        <div class="pick" id="rk-p"></div>
+        <div><b>Вплив</b></div>
+        <div class="pick" id="rk-i"></div>
+        <div class="row"><button class="btn" id="rk-check" type="button" disabled>Покласти на карту</button><button class="btn ghost" id="rk-next" type="button" hidden>Наступна картка</button></div>
+        <div class="fb" id="rk-fb" aria-live="polite"></div>
+      </div>
+      <div style="margin-top:16px">
+        <div class="axis-title">Карта ризиків проєкту</div>
+        <div class="matrix-wrap">
+          <div class="matrix-y">Ймовірність ↑</div>
+          <div>
+            <div class="matrix" id="rk-matrix" aria-label="Матриця ризиків 3 на 3"></div>
+            <div class="matrix-x"><span>дрібна незручність</span><span>затримка на тиждень</span><span>проєкт зупиниться</span></div>
+            <div class="axis-title">Вплив →</div>
+          </div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px"><button class="btn ghost" id="rk-reset" type="button">Почати знову</button></div>
+    </div>
+  </section>
+
+  <section class="panel" id="strategy">
+    <div class="card">
+      <h2>Що робити з кожним ризиком?</h2>
+      <p class="lead">Ті самі ризики з карти. Обери стратегію: уникнути, зменшити, передати чи прийняти.</p>
+      <div id="strategy-sort"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="register">
+    <div class="card">
+      <h2>Реєстр ризиків мого проєкту</h2>
+      <p class="lead">Це чернетка для домашнього завдання. Обери методи, опиши три ризики свого проєкту, і реєстр збереться сам. Дані зберігаються лише в цьому браузері.</p>
+      <label class="f" for="reg-project">Назва проєкту</label>
+      <input type="text" id="reg-project" placeholder="Наприклад: розумна теплиця для шкільного саду">
+      <div style="margin-top:10px"><b>Методи дослідження</b></div>
+      <div class="checks" id="reg-methods"></div>
+      <label class="f" for="reg-how">Як саме застосуєш методи</label>
+      <textarea id="reg-how" placeholder="Експеримент: два горщики з базиліком — полив за датчиком і за розкладом, 2 тижні, вимірювання щодня о 8:00"></textarea>
+      <div id="reg-rows" style="margin-top:12px"></div>
+      <div class="row"><button class="btn" id="reg-build" type="button">Зібрати реєстр</button><button class="btn ghost" id="reg-copy" type="button">Копіювати</button></div>
+      <div class="out" id="reg-out" aria-live="polite"></div>
+      <div class="fb" id="reg-fb" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="quiz-tab">
+    <div class="card"><h2>Перевір себе</h2><div id="quiz"></div></div>
+  </section>
+
+  <section class="panel" id="final">
+    <div class="card final"><h2>Твій результат</h2><div class="big"><span data-score>0</span> / <span data-max>0</span></div><p class="lead" data-final-msg></p></div>
+    <div class="card"><h3>Рефлексія</h3><ul class="tight"><li>Який метод найкраще перевірить гіпотезу саме твого проєкту і чому?</li><li>Який ризик у твоєму проєкті найвищий і що команда зробить уже цього тижня?</li></ul></div>
+  </section>
+  <footer>Інтерактив · <a href="teacher.html">План уроку для вчителя</a> · працює без реєстрації</footer>
+</div>
+<script src="../../assets/lesson.js"></script>
+<script src="../../assets/stem/plan.js"></script>
+<script>
+(function(){
+var P = Stem.plan;
+Lesson.messages.high = "Штаб може спати спокійно: ти добираєш методи й бачиш ризики наперед.";
+Lesson.messages.low = "Перечитай про ймовірність × вплив і чотири стратегії, а тоді спробуй ще раз.";
+
+Lesson.sort("#method-sort", {
+  choices: ["Експеримент", "Вимірювання", "Спостереження", "Опитування", "Аналіз джерел"],
+  items: [
+    { s: "Чи ростуть пагони базиліку швидше при поливі за датчиком, ніж при поливі за розкладом?", a: 0, e: "Порівнюємо дві групи, що відрізняються лише способом поливу, — це експеримент із контрольною групою." },
+    { s: "Яка вологість ґрунту в горщику о 8:00 і о 15:00?", a: 1, e: "Потрібні конкретні числа від приладу в заданий час — це вимірювання." },
+    { s: "Скільки учнів готові чергувати біля теплиці на перервах?", a: 3, e: "Дізнатися готовність багатьох людей найпростіше анкетою." },
+    { s: "Які комахи прилітають до теплиці протягом дня?", a: 2, e: "Ми нічого не змінюємо, лише фіксуємо за планом — це спостереження." },
+    { s: "Яка вологість ґрунту оптимальна для базиліку?", a: 4, e: "Пастка: це давно досліджено агрономами. Спершу знайди відповідь у джерелах, а свій експеримент витрать на нове питання." },
+    { s: "Чи впливає колір плівки на температуру всередині теплиці?", a: 0, e: "Змінюємо один чинник (колір) і порівнюємо — експеримент. Решта умов має бути однаковою." },
+    { s: "Що вчителька біології думає про вибір рослин для теплиці?", a: 3, e: "Думку однієї експертки з'ясовують інтерв'ю — це різновид опитування." }
+  ]
+});
+
+/* ---- Карта ризиків ---- */
+var rkScore = Lesson.register(P.RISKS.length);
+var rk = { idx: 0, p: 0, i: 0, placed: [] };
+var matrix = document.getElementById("rk-matrix");
+function renderMatrix(){
+  var html = "";
+  for (var p = 3; p >= 1; p--){
+    for (var i = 1; i <= 3; i++){
+      var lv = P.riskLevel(p, i);
+      var dots = rk.placed.filter(function(x){ return x.p === p && x.i === i; }).map(function(x){
+        return '<span class="dot' + (x.ok ? "" : " miss") + '" title="' + Lesson.esc(x.title) + '">' + x.n + "</span>";
+      }).join("");
+      html += '<div class="cell ' + lv.level + '" aria-label="Ймовірність ' + p + ', вплив ' + i + ', рівень ' + lv.label + '">' + dots + "<small>" + p + "×" + i + "=" + lv.score + "</small></div>";
+    }
+  }
+  matrix.innerHTML = html;
+}
+function pickButtons(boxId, labels, key){
+  var box = document.getElementById(boxId);
+  box.innerHTML = labels.map(function(l, k){
+    return '<button type="button" aria-pressed="false" data-v="' + (k + 1) + '">' + (k + 1) + " · " + Lesson.esc(l) + "</button>";
+  }).join("");
+  box.onclick = function(e){
+    var b = e.target.closest("button[data-v]");
+    if (!b || b.disabled) return;
+    rk[key] = Number(b.dataset.v);
+    box.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    document.getElementById("rk-check").disabled = !(rk.p && rk.i);
+  };
+}
+function renderCard(){
+  var done = rk.idx >= P.RISKS.length;
+  document.getElementById("rk-progress").textContent = done ? "Усі картки на карті" : "Картка " + (rk.idx + 1) + " з " + P.RISKS.length;
+  document.getElementById("rk-bar").style.width = (rk.placed.length / P.RISKS.length * 100) + "%";
+  var fb = document.getElementById("rk-fb"); fb.className = "fb"; fb.textContent = "";
+  document.getElementById("rk-next").hidden = true;
+  rk.p = 0; rk.i = 0;
+  if (done){
+    document.getElementById("rk-text").textContent = "Готово. Подивися на карту: що опинилося в червоній зоні? Саме з цим команда має працювати першою.";
+    document.getElementById("rk-p").innerHTML = ""; document.getElementById("rk-i").innerHTML = "";
+    document.getElementById("rk-check").hidden = true;
+    return;
+  }
+  document.getElementById("rk-check").hidden = false;
+  document.getElementById("rk-check").disabled = true;
+  document.getElementById("rk-text").textContent = (rk.idx + 1) + ". " + P.RISKS[rk.idx].text;
+  pickButtons("rk-p", P.PROBABILITY, "p");
+  pickButtons("rk-i", P.IMPACT, "i");
+}
+document.getElementById("rk-check").addEventListener("click", function(){
+  var r = P.RISKS[rk.idx];
+  var ok = rk.p === r.p && rk.i === r.i;
+  if (ok) Lesson.addScore(rkScore);
+  var lv = P.riskLevel(r.p, r.i);
+  rk.placed.push({ n: rk.idx + 1, p: r.p, i: r.i, ok: ok, title: r.text });
+  document.querySelectorAll("#rk-p button, #rk-i button").forEach(function(b){ b.disabled = true; });
+  this.disabled = true;
+  var fb = document.getElementById("rk-fb");
+  fb.className = "fb show " + (ok ? "ok" : "no");
+  fb.innerHTML = "<b>" + (ok ? "Так. " : "Не зовсім. ") + "</b>Ймовірність — " + r.p + " (" + Lesson.esc(P.PROBABILITY[r.p - 1]) + "), вплив — " + r.i + " (" + Lesson.esc(P.IMPACT[r.i - 1]) + "). " +
+    r.p + " × " + r.i + " = " + lv.score + ': рівень <span class="lvl ' + lv.level + '">' + lv.label + "</span>.";
+  document.getElementById("rk-next").hidden = false;
+  renderMatrix();
+});
+document.getElementById("rk-next").addEventListener("click", function(){ rk.idx++; renderCard(); });
+document.getElementById("rk-reset").addEventListener("click", function(){
+  rk = { idx: 0, p: 0, i: 0, placed: [] }; Lesson.setScore(rkScore, 0); renderMatrix(); renderCard();
+});
+renderMatrix(); renderCard();
+
+Lesson.sort("#strategy-sort", {
+  choices: P.STRATEGIES,
+  items: P.RISKS.map(function(r){ return { s: r.text, a: r.strategy, e: r.why }; })
+});
+
+/* ---- Реєстр ---- */
+var KEY = "stem-13-register-v1";
+var METHODS = ["Експеримент", "Вимірювання", "Спостереження", "Опитування", "Інтерв'ю", "Аналіз джерел", "Моделювання"];
+document.getElementById("reg-methods").innerHTML = METHODS.map(function(m, k){
+  return '<label><input type="checkbox" value="' + Lesson.esc(m) + '" id="reg-m' + k + '">' + Lesson.esc(m) + "</label>";
+}).join("");
+function opts(labels){ return '<option value="">—</option>' + labels.map(function(l, k){ return '<option value="' + (k + 1) + '">' + (k + 1) + " · " + Lesson.esc(l) + "</option>"; }).join(""); }
+var rowsHtml = "";
+for (var n = 1; n <= 3; n++){
+  rowsHtml += '<div class="reg-row"><label class="f" for="reg-r' + n + '">Ризик ' + n + '</label><input type="text" id="reg-r' + n + '" placeholder="Що може статися?">' +
+    '<div class="grid g3"><div><label class="f" for="reg-p' + n + '">Ймовірність</label><select id="reg-p' + n + '">' + opts(P.PROBABILITY) + '</select></div>' +
+    '<div><label class="f" for="reg-i' + n + '">Вплив</label><select id="reg-i' + n + '">' + opts(P.IMPACT) + '</select></div>' +
+    '<div><label class="f" for="reg-s' + n + '">Стратегія</label><select id="reg-s' + n + '"><option value="">—</option>' + P.STRATEGIES.map(function(s){ return "<option>" + s + "</option>"; }).join("") + '</select></div></div>' +
+    '<label class="f" for="reg-a' + n + '" style="margin-top:6px">Що зробимо</label><input type="text" id="reg-a' + n + '" placeholder="Конкретна дія і хто відповідає"></div>';
+}
+document.getElementById("reg-rows").innerHTML = rowsHtml;
+var fields = Array.prototype.slice.call(document.querySelectorAll("#register input, #register textarea, #register select"));
+try {
+  var saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+  fields.forEach(function(f){ if (saved[f.id] !== undefined){ if (f.type === "checkbox") f.checked = !!saved[f.id]; else f.value = saved[f.id]; } });
+} catch (e) {}
+document.getElementById("register").addEventListener("input", save);
+document.getElementById("register").addEventListener("change", save);
+function save(){
+  var data = {};
+  fields.forEach(function(f){ data[f.id] = f.type === "checkbox" ? f.checked : f.value; });
+  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+}
+function v(id){ return document.getElementById(id).value.trim(); }
+document.getElementById("reg-build").addEventListener("click", function(){
+  var methods = METHODS.filter(function(m, k){ return document.getElementById("reg-m" + k).checked; });
+  var lines = ["РЕЄСТР РИЗИКІВ", "Проєкт: " + (v("reg-project") || "—"), "Методи дослідження: " + (methods.join(", ") || "—")];
+  if (v("reg-how")) lines.push("Як застосуємо: " + v("reg-how"));
+  var missing = [];
+  if (!methods.length) missing.push("методи");
+  var risks = 0;
+  for (var n = 1; n <= 3; n++){
+    var text = v("reg-r" + n);
+    if (!text) continue;
+    risks++;
+    var lv = P.riskLevel(v("reg-p" + n), v("reg-i" + n));
+    lines.push("", n + ". " + text,
+      "   Ймовірність × вплив: " + (lv ? v("reg-p" + n) + " × " + v("reg-i" + n) + " = " + lv.score + " (" + lv.label + ")" : "не оцінено"),
+      "   Стратегія: " + (v("reg-s" + n) || "—") + (v("reg-a" + n) ? ". Дія: " + v("reg-a" + n) : ""));
+    if (!lv) missing.push("оцінка ризику " + n);
+    if (!v("reg-s" + n)) missing.push("стратегія ризику " + n);
+  }
+  if (risks < 3) missing.push("ще " + (3 - risks) + " ризик(и)");
+  document.getElementById("reg-out").textContent = lines.join("\n");
+  var fb = document.getElementById("reg-fb");
+  fb.className = "fb show " + (missing.length ? "no" : "ok");
+  fb.textContent = missing.length ? "Бракує: " + missing.join(", ") + "." : "Реєстр готовий. Скопіюй і додай до папки проєкту.";
+});
+document.getElementById("reg-copy").addEventListener("click", function(){
+  var text = document.getElementById("reg-out").textContent, fb = document.getElementById("reg-fb");
+  if (!text){ fb.className = "fb show no"; fb.textContent = "Спершу збери реєстр."; return; }
+  if (!navigator.clipboard){ fb.className = "fb show no"; fb.textContent = "Копіювання недоступне. Виділи текст і скопіюй вручну."; return; }
+  navigator.clipboard.writeText(text).then(function(){ fb.className = "fb show ok"; fb.textContent = "Реєстр скопійовано."; },
+    function(){ fb.className = "fb show no"; fb.textContent = "Браузер не дозволив копіювати. Виділи текст вручну."; });
+});
+
+Lesson.quiz("#quiz", [
+  { q: "Команда хоче з'ясувати, чи впливає добриво на ріст рослин. Що обов'язково потрібно в експерименті?", o: ["Контрольна група без добрива за інших однакових умов", "Якомога більше різних добрив одночасно", "Опитування сусідів"], a: 0, e: "Без контрольної групи не зрозуміло, чи зріст дало саме добриво." },
+  { q: "Ризик: ймовірність 2, вплив 3. Який рівень?", o: ["Низький (5)", "Середній (5)", "Високий (6)"], a: 2, e: "Рівень — добуток, а не сума: 2 × 3 = 6, це високий ризик." },
+  { q: "Магазин дає гарантію на помпу й обміняє її за два дні. Яка це стратегія?", o: ["Уникнути", "Передати", "Прийняти"], a: 1, e: "Наслідки браку бере на себе продавець — ризик передано." },
+  { q: "Чим якісні дані відрізняються від кількісних?", o: ["Якісні — думки й описи, кількісні — числа й вимірювання", "Якісні завжди точніші", "Це одне й те саме"], a: 0, e: "Анкета з відкритими питаннями дає якісні дані, датчик — кількісні. Часто потрібні обидва види." },
+  { q: "Що найкраще описує ризик у реєстрі?", o: ["«Щось може піти не так»", "«Датчик вологості може дати хибні значення, бо його не калібрували»", "«Ризиків немає»"], a: 1, e: "Добрий опис називає подію та причину. Тоді зрозуміло, що робити." },
+  { q: "Ризик низький, а заходи проти нього коштують дорожче за можливу шкоду. Що доречно?", o: ["Прийняти ризик і стежити за ним", "Витратити весь резерв бюджету", "Видалити ризик із реєстру"], a: 0, e: "Прийняття — свідоме рішення, тому ризик лишається в реєстрі, але без зайвих витрат." }
+]);
+})();
+</script>
+</body>
+</html>

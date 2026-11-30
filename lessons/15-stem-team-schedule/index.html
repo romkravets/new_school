@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Розподіл обов'язків і графік проєкту</title>
+<meta name="description" content="STEM-проєкт: ролі в команді, один відповідальний на задачу, графік Ганта із залежностями, контрольні точки й запас часу.">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+/* Ідея: диспетчерська проєкту — на табло тижнів диспетчер ставить смуги задач так, щоб жодна не стартувала раніше, ніж закінчиться та, від якої вона залежить */
+:root{--accent:var(--sky)}
+.roles{display:grid;gap:8px}
+@media(min-width:640px){.roles{grid-template-columns:repeat(3,1fr)}}
+.roles div{border:2px solid var(--ink);border-radius:12px;padding:10px;background:var(--card);box-shadow:3px 3px 0 var(--line);font-size:14px}
+.roles b{display:block;font-size:16px}
+.gantt{display:grid;grid-template-columns:minmax(170px,1.6fr) repeat(var(--w),minmax(34px,1fr));gap:3px;align-items:stretch;font-size:14px;min-width:560px}
+.gantt .h{font-weight:800;text-align:center;font-size:12px;color:var(--muted);padding:2px 0}
+.gantt .name{padding:6px 8px;border-radius:8px;background:var(--card);border:1.5px solid var(--line)}
+.gantt .name small{display:block;color:var(--muted)}
+.gantt .name select{margin-top:4px;padding:4px 6px;font-size:14px}
+.gantt .slot{border-radius:6px;background:var(--line);opacity:.5;min-height:34px}
+.gantt .bar{border-radius:8px;background:var(--accent);border:2px solid var(--ink);color:#15171a;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;min-height:34px;overflow:hidden}
+.gantt .bar.bad{background:#ffb3b3;border-color:var(--bad)}
+.gantt .bar.good{background:#c9efd0;border-color:var(--ok)}
+.gantt .deadline{border-right:4px solid var(--bad)}
+.tbl-wrap{overflow-x:auto;padding-bottom:6px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin:8px 0}
+.status{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px;font-size:15px}
+.status li.ok::before{content:"✓ ";color:var(--ok);font-weight:900}
+.status li.no::before{content:"✗ ";color:var(--bad);font-weight:900}
+.mt{width:100%;border-collapse:collapse;margin-top:8px}
+.mt th,.mt td{border-bottom:1.5px solid var(--line);padding:4px;text-align:left}
+.mt input,.mt select{padding:6px 8px;font-size:15px}
+.mt .del{border:0;background:none;color:var(--bad);font-size:20px;cursor:pointer;padding:0 6px}
+.out{white-space:pre-wrap;border:2px dashed var(--line);border-radius:12px;padding:10px 12px;min-height:3em;margin-top:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html#stem">← До курсу «STEM-проєкт»</a>
+  <header class="hero">
+    <small>Заняття 15 · STEM-проєкт: від ідеї до втілення · 10 клас</small>
+    <h1>Розподіл обов'язків і графік проєкту</h1>
+    <p>Ти — диспетчер чи диспетчерка «Розумної теплиці». Признач кожній задачі відповідального й розстав задачі на табло тижнів так, щоб команда встигла до презентації.</p>
+    <div class="score" aria-live="polite">Бали: <span data-score>0</span> / <span data-max>0</span></div>
+  </header>
+  <nav class="tabs" aria-label="Розділи">
+    <button data-tab="theory">1. Ролі й графік</button>
+    <button data-tab="who" data-break="5">2. Хто відповідає?</button>
+    <button data-tab="healthy">3. Здорова команда</button>
+    <button data-tab="gantt">4. Табло тижнів</button>
+    <button data-tab="mytimeline">5. Мій таймлайн</button>
+    <button data-tab="quiz-tab">6. Перевір себе</button>
+    <button data-tab="final">Підсумок</button>
+  </nav>
+
+  <section class="panel" id="theory">
+    <div class="card">
+      <h2>Ролі в проєктній команді</h2>
+      <p class="lead">Роль — не посада, а зона відповідальності. В команді з 3–4 осіб у когось буде дві ролі, і це нормально.</p>
+      <div class="roles">
+        <div><b>🧭 Координатор</b>стежить за графіком, скликає зустрічі, тримає зв'язок з учителем</div>
+        <div><b>🔬 Дослідник</b>шукає джерела, планує експеримент, веде журнал вимірювань</div>
+        <div><b>🛠 Інженер-конструктор</b>збирає каркас, схему, механіку</div>
+        <div><b>💻 Програміст</b>пише й тестує код, налаштовує датчики</div>
+        <div><b>📊 Аналітик</b>обробляє дані, будує графіки, порівнює з гіпотезою</div>
+        <div><b>🎤 Комунікатор</b>готує презентацію, допис, спілкується з аудиторією</div>
+      </div>
+      <div class="tip"><b>Правило одного власника:</b> у кожної задачі — один відповідальний із дедлайном. Допомагати можуть усі, але «відповідають усі» означає «не відповідає ніхто».</div>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Графік Ганта</h3>
+        <p>Задачі — рядками, тижні — стовпцями, тривалість — смугою. Одразу видно, що відбувається паралельно, а що чекає на іншу задачу.</p>
+        <div class="code">             Т1 Т2 Т3 Т4 Т5 Т6
+Компоненти   ██
+Каркас          ██ ██
+Скетч           ██ ██
+Тестування            ██   ◆ контрольна точка</div>
+      </div>
+      <div class="card">
+        <h3>Три слова диспетчера</h3>
+        <ul class="tight">
+          <li><b>Залежність</b> — задача не може стартувати, поки не завершиться інша (тестувати можна лише зібране).</li>
+          <li><b>Контрольна точка ◆</b> — момент перевірки: «каркас готовий», «перші дані зібрано».</li>
+          <li><b>Запас часу</b> — 1–2 тижні до дедлайну на випадок, якщо ризик із реєстру таки станеться.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="who">
+    <div class="card">
+      <h2>Хто відповідає?</h2>
+      <p class="lead">Для кожної задачі «Розумної теплиці» обери роль, у чиїй зоні відповідальності вона лежить.</p>
+      <div id="who-match"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="healthy">
+    <div class="card">
+      <h2>Здорова команда чи проблема?</h2>
+      <p class="lead">Оціни кожну ситуацію з життя команд.</p>
+      <div id="healthy-sort"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="gantt">
+    <div class="card">
+      <h2>Табло тижнів</h2>
+      <p class="lead">До презентації — <b><span id="weeks-txt"></span> тижнів</b>. Для кожної задачі обери тиждень початку. Задача не може стартувати, поки не закінчились ті, від яких вона залежить, і має завершитися до дедлайну.</p>
+      <div class="legend"><span>🟩 усе гаразд</span><span>🟥 конфлікт</span><span>Червона межа — дедлайн</span></div>
+      <div class="tbl-wrap"><div class="gantt" id="gantt-grid"></div></div>
+      <ul class="status" id="gantt-status" aria-live="polite"></ul>
+      <div class="row" style="margin-top:10px"><button class="btn" id="gantt-check" type="button">Перевірити графік</button><button class="btn ghost" id="gantt-reset" type="button">Почати знову</button></div>
+      <div class="fb" id="gantt-fb" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="mytimeline">
+    <div class="card">
+      <h2>Таймлайн мого проєкту</h2>
+      <p class="lead">Чернетка для домашнього завдання. Запиши задачі, відповідальних і тижні — графік намалюється сам. Дані зберігаються лише в цьому браузері.</p>
+      <div class="grid g2">
+        <div><label class="f" for="mt-project">Назва проєкту</label><input type="text" id="mt-project" placeholder="Розумна теплиця"></div>
+        <div><label class="f" for="mt-weeks">Тижнів до презентації</label><select id="mt-weeks"></select></div>
+      </div>
+      <div class="tbl-wrap">
+        <table class="mt">
+          <thead><tr><th>Задача</th><th>Відповідальний</th><th>Старт, тиждень</th><th>Тижнів</th><th></th></tr></thead>
+          <tbody id="mt-rows"></tbody>
+        </table>
+      </div>
+      <div class="row" style="margin-top:8px"><button class="btn ghost" id="mt-add" type="button">+ Задача</button><button class="btn ghost" id="mt-copy" type="button">Копіювати таймлайн</button></div>
+      <div class="tbl-wrap" style="margin-top:12px"><div class="gantt" id="mt-gantt"></div></div>
+      <div class="out" id="mt-out"></div>
+      <div class="fb" id="mt-fb" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="quiz-tab">
+    <div class="card"><h2>Перевір себе</h2><div id="quiz"></div></div>
+  </section>
+
+  <section class="panel" id="final">
+    <div class="card final"><h2>Твій результат</h2><div class="big"><span data-score>0</span> / <span data-max>0</span></div><p class="lead" data-final-msg></p></div>
+    <div class="card"><h3>Рефлексія</h3><ul class="tight"><li>Яка роль у команді тобі найближча і яку ти хотів чи хотіла б спробувати?</li><li>Яка задача у вашому графіку найризиковіша і скільки запасу часу ви для неї лишили?</li></ul></div>
+  </section>
+  <footer>Інтерактив · <a href="teacher.html">План уроку для вчителя</a> · працює без реєстрації</footer>
+</div>
+<script src="../../assets/lesson.js"></script>
+<script src="../../assets/stem/plan.js"></script>
+<script>
+(function(){
+var P = Stem.plan;
+Lesson.messages.high = "Табло зелене: ти бачиш залежності й розподіляєш відповідальність чесно.";
+Lesson.messages.low = "Перечитай про залежності й правило одного власника, а тоді спробуй ще раз.";
+
+Lesson.match("#who-match", {
+  options: ["Координатор", "Дослідник", "Інженер-конструктор", "Програміст", "Аналітик", "Комунікатор"],
+  items: [
+    { s: "Знайти, яка вологість ґрунту потрібна базиліку", a: 1, e: "Пошук і аналіз джерел — робота дослідника." },
+    { s: "Написати скетч, що вмикає помпу за показом датчика", a: 3, e: "Код і налаштування датчиків — зона програміста." },
+    { s: "Зібрати каркас із рейок і плівки", a: 2, e: "Фізична конструкція — інженер-конструктор." },
+    { s: "Побудувати графік вологості за тиждень і порівняти з гіпотезою", a: 4, e: "Обробка даних і висновки з них — аналітик." },
+    { s: "Нагадати команді про дедлайн і перенести зустріч", a: 0, e: "Графік і зустрічі тримає координатор." },
+    { s: "Підготувати 3-хвилинний виступ для захисту", a: 5, e: "Презентацію й комунікацію з аудиторією веде комунікатор." }
+  ]
+});
+
+Lesson.sort("#healthy-sort", {
+  choices: ["Здорова команда", "Проблема"],
+  items: [
+    { s: "У кожної задачі в графіку записано одне ім'я відповідального й дедлайн.", a: 0, e: "Так виглядає правило одного власника." },
+    { s: "Відповідальні за помпу — «усі разом».", a: 1, e: "Коли відповідають усі, кожен думає, що зробить інший. Потрібне одне ім'я." },
+    { s: "Щопонеділка 5 хвилин: що зробив, що робитиму, що заважає.", a: 0, e: "Короткі регулярні зустрічі помічають проблеми рано." },
+    { s: "Капітан команди записав на себе всі 7 задач, «щоб було надійніше».", a: 1, e: "Один перевантажений, решта не вчиться. Графік зірветься, щойно капітан захворіє." },
+    { s: "Ролю дизайнерки віддали Олі, бо «дівчата краще малюють», хоча вона хотіла програмувати.", a: 1, e: "Пастка: це гендерний стереотип. Ролі розподіляють за вміннями й бажанням навчитися, а не за статтю." },
+    { s: "Презентацію призначили на день, коли закінчується тестування.", a: 1, e: "Немає ні запасу часу, ні часу обробити дані. Лиши хоча б тиждень." },
+    { s: "У ролі програміста є дублер, який знає, де лежить код.", a: 0, e: "Дублер знижує ризик «учасник захворів» до дрібної незручності." }
+  ]
+});
+
+/* ---- Табло тижнів ---- */
+document.getElementById("weeks-txt").textContent = P.WEEKS;
+var ganttScore = Lesson.register(P.TASKS.length);
+var starts = {}, checked = false;
+var byId = {}; P.TASKS.forEach(function(t){ byId[t.id] = t; });
+function weekOptions(sel, max){
+  var h = '<option value="">тиждень…</option>';
+  for (var w = 1; w <= max; w++) h += '<option value="' + w + '"' + (Number(sel) === w ? " selected" : "") + ">Тиждень " + w + "</option>";
+  return h;
+}
+function drawGrid(el, rows, weeks, status){
+  el.style.setProperty("--w", weeks);
+  var h = '<div class="h"></div>';
+  for (var w = 1; w <= weeks; w++) h += '<div class="h' + (w === weeks ? " deadline" : "") + '">Т' + w + "</div>";
+  rows.forEach(function(r, k){
+    h += '<div class="name">' + r.label + "</div>";
+    var s = Number(r.start), e = s ? s + Number(r.dur) - 1 : 0;
+    var cls = status ? (status[k] ? " good" : " bad") : "";
+    for (var w = 1; w <= weeks; w++){
+      var dl = w === weeks ? " deadline" : "";
+      if (s && w === s){
+        var span = Math.min(e, weeks) - s + 1;
+        h += '<div class="bar' + cls + dl.replace(" deadline", "") + '" style="grid-column:span ' + span + '">' + Lesson.esc(r.short || "") + "</div>";
+        w += span - 1;
+      } else h += '<div class="slot' + dl + '"></div>';
+    }
+  });
+  el.innerHTML = h;
+}
+function renderGantt(){
+  var res = P.checkSchedule(P.TASKS, starts);
+  var rows = P.TASKS.map(function(t){
+    var deps = t.deps.length ? "після: " + t.deps.map(function(d){ return byId[d].short; }).join(", ") : "без залежностей";
+    return {
+      label: "<b>" + Lesson.esc(t.name) + "</b><small>" + t.dur + " тиж. · " + Lesson.esc(t.role) + " · " + Lesson.esc(deps) + "</small>" +
+        '<select data-task="' + t.id + '" aria-label="Тиждень початку: ' + Lesson.esc(t.name) + '"' + (checked ? " disabled" : "") + ">" + weekOptions(starts[t.id], P.WEEKS) + "</select>",
+      start: starts[t.id], dur: t.dur, short: t.dur + " тиж."
+    };
+  });
+  drawGrid(document.getElementById("gantt-grid"), rows, P.WEEKS, Object.keys(starts).length ? res.tasks.map(function(r){ return r.ok; }) : null);
+  document.getElementById("gantt-status").innerHTML = res.tasks.map(function(r){
+    var t = byId[r.id], msg;
+    if (r.reason === "empty") return "";
+    if (r.ok) msg = Lesson.esc(t.name) + ": тижні " + starts[r.id] + "–" + r.end;
+    else if (r.reason === "late") msg = Lesson.esc(t.name) + ": закінчується на тижні " + r.end + ", а дедлайн — тиждень " + P.WEEKS;
+    else msg = Lesson.esc(t.name) + ": стартує раніше, ніж завершиться «" + Lesson.esc(byId[r.dep].name) + "»";
+    return '<li class="' + (r.ok ? "ok" : "no") + '">' + msg + "</li>";
+  }).join("");
+}
+document.getElementById("gantt-grid").addEventListener("change", function(e){
+  var id = e.target.dataset.task; if (!id || checked) return;
+  if (e.target.value) starts[id] = Number(e.target.value); else delete starts[id];
+  renderGantt();
+  document.querySelector('#gantt-grid select[data-task="' + id + '"]').focus();
+});
+document.getElementById("gantt-check").addEventListener("click", function(){
+  var res = P.checkSchedule(P.TASKS, starts), fb = document.getElementById("gantt-fb");
+  if (Object.keys(starts).length < P.TASKS.length){ fb.className = "fb show no"; fb.textContent = "Признач тиждень початку кожній задачі."; return; }
+  checked = true;
+  Lesson.setScore(ganttScore, res.okCount);
+  renderGantt();
+  this.disabled = true;
+  var min = P.earliestFinish(P.TASKS);
+  fb.className = "fb show " + (res.solved ? "ok" : "no");
+  fb.textContent = res.solved
+    ? "Графік без конфліктів. Проєкт закінчується на тижні " + res.finish + ", запас часу — " + res.slack + " тиж. Найкоротший можливий термін — " + min + " тиж.: компоненти → каркас і скетч паралельно → тестування → аналіз → презентація. Це критичний шлях: затримка будь-якої його задачі зсуває весь проєкт."
+    : "Без конфліктів: " + res.okCount + " з " + P.TASKS.length + ". Червоні смуги порушують залежності або дедлайн. Натисни «Почати знову» й переставити їх.";
+});
+document.getElementById("gantt-reset").addEventListener("click", function(){
+  starts = {}; checked = false; Lesson.setScore(ganttScore, 0);
+  document.getElementById("gantt-check").disabled = false;
+  var fb = document.getElementById("gantt-fb"); fb.className = "fb"; fb.textContent = "";
+  renderGantt();
+});
+renderGantt();
+
+/* ---- Мій таймлайн ---- */
+var KEY = "stem-15-timeline-v1";
+var mt = { project: "", weeks: 8, rows: [{ task: "", who: "", start: 1, dur: 1 }] };
+try { var s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.rows) mt = s; } catch (e) {}
+var wsel = document.getElementById("mt-weeks");
+for (var w = 4; w <= 16; w++) wsel.insertAdjacentHTML("beforeend", '<option value="' + w + '">' + w + "</option>");
+wsel.value = mt.weeks; document.getElementById("mt-project").value = mt.project || "";
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(mt)); } catch (e) {} }
+function renderMtRows(){
+  document.getElementById("mt-rows").innerHTML = mt.rows.map(function(r, k){
+    var durOpts = ""; for (var d = 1; d <= 6; d++) durOpts += "<option" + (Number(r.dur) === d ? " selected" : "") + ">" + d + "</option>";
+    return '<tr data-k="' + k + '"><td><input type="text" data-f="task" aria-label="Задача ' + (k + 1) + '" value="' + Lesson.esc(r.task) + '"></td>' +
+      '<td><input type="text" data-f="who" aria-label="Відповідальний ' + (k + 1) + '" value="' + Lesson.esc(r.who) + '"></td>' +
+      '<td><select data-f="start" aria-label="Старт ' + (k + 1) + '">' + weekOptions(r.start, Number(mt.weeks)) + "</select></td>" +
+      '<td><select data-f="dur" aria-label="Тривалість ' + (k + 1) + '">' + durOpts + "</select></td>" +
+      '<td><button class="del" type="button" aria-label="Видалити задачу ' + (k + 1) + '">×</button></td></tr>';
+  }).join("");
+  renderMt();
+}
+function renderMt(){
+  var weeks = Number(mt.weeks);
+  drawGrid(document.getElementById("mt-gantt"), mt.rows.map(function(r){
+    return { label: Lesson.esc(r.task || "—") + "<small>" + Lesson.esc(r.who || "хто?") + "</small>", start: r.start, dur: r.dur, short: r.who ? r.who.split(" ")[0] : "" };
+  }), weeks, null);
+  var lines = ["ТАЙМЛАЙН: " + (mt.project || "—") + " (" + weeks + " тиж. до презентації)", ""];
+  var warn = [];
+  mt.rows.forEach(function(r, k){
+    if (!String(r.task).trim()) return;
+    var s = Number(r.start), e = s ? s + Number(r.dur) - 1 : 0;
+    lines.push((k + 1) + ". " + r.task.trim() + " — " + (r.who.trim() || "відповідального не вказано") + (s ? ", тижні " + s + "–" + e : ", тиждень не обрано"));
+    if (!r.who.trim()) warn.push("задача " + (k + 1) + " без відповідального");
+    if (/усі|всі|разом|команда/i.test(r.who)) warn.push("у задачі " + (k + 1) + " немає одного власника");
+    if (e > weeks) warn.push("задача " + (k + 1) + " виходить за дедлайн");
+  });
+  document.getElementById("mt-out").textContent = lines.join("\n");
+  var fb = document.getElementById("mt-fb");
+  fb.className = warn.length ? "fb show no" : "fb"; fb.textContent = warn.length ? "Зверни увагу: " + warn.join("; ") + "." : "";
+}
+var mtBody = document.getElementById("mt-rows");
+mtBody.addEventListener("input", function(e){ var f = e.target.dataset.f; if (!f || e.target.tagName === "SELECT") return; mt.rows[Number(e.target.closest("tr").dataset.k)][f] = e.target.value; save(); renderMt(); });
+mtBody.addEventListener("change", function(e){ var f = e.target.dataset.f; if (!f || e.target.tagName !== "SELECT") return; mt.rows[Number(e.target.closest("tr").dataset.k)][f] = Number(e.target.value) || ""; save(); renderMt(); });
+mtBody.addEventListener("click", function(e){
+  if (!e.target.classList.contains("del")) return;
+  mt.rows.splice(Number(e.target.closest("tr").dataset.k), 1);
+  if (!mt.rows.length) mt.rows.push({ task: "", who: "", start: 1, dur: 1 });
+  save(); renderMtRows();
+});
+document.getElementById("mt-add").addEventListener("click", function(){ mt.rows.push({ task: "", who: "", start: 1, dur: 1 }); save(); renderMtRows(); });
+document.getElementById("mt-project").addEventListener("input", function(e){ mt.project = e.target.value; save(); renderMt(); });
+wsel.addEventListener("change", function(){ mt.weeks = Number(wsel.value); save(); renderMtRows(); });
+document.getElementById("mt-copy").addEventListener("click", function(){
+  var fb = document.getElementById("mt-fb"), text = document.getElementById("mt-out").textContent;
+  if (!navigator.clipboard){ fb.className = "fb show no"; fb.textContent = "Копіювання недоступне. Виділи текст і скопіюй вручну."; return; }
+  navigator.clipboard.writeText(text).then(function(){ fb.className = "fb show ok"; fb.textContent = "Таймлайн скопійовано."; },
+    function(){ fb.className = "fb show no"; fb.textContent = "Браузер не дозволив копіювати. Виділи текст вручну."; });
+});
+renderMtRows();
+
+Lesson.quiz("#quiz", [
+  { q: "Що показує смуга на графіку Ганта?", o: ["Скільки коштує задача", "Коли задача починається і скільки триває", "Хто найкраще працює"], a: 1, e: "Рядок — задача, довжина смуги — тривалість у тижнях." },
+  { q: "Каркас готовий на тижні 3, скетч — на тижні 3. Коли найраніше почати тестування?", o: ["На тижні 3", "На тижні 4", "На тижні 2"], a: 1, e: "Тестування залежить від обох задач, тож стартує наступного тижня після пізнішої з них." },
+  { q: "Що таке критичний шлях?", o: ["Найдовший ланцюжок залежних задач, що визначає мінімальний термін", "Найнебезпечніша задача", "Шлях до школи"], a: 0, e: "Затримка будь-якої задачі на критичному шляху зсуває весь проєкт." },
+  { q: "Навіщо в графіку запас часу?", o: ["Щоб відпочити", "Щоб пережити ризик, який таки стався, без зриву дедлайну", "Він не потрібен"], a: 1, e: "Запас — це «резерв» графіка, як резерв у кошторисі." },
+  { q: "Як краще розподілити ролі?", o: ["За статтю учасників", "За вміннями й бажанням навчитися, з дублером на ключових ролях", "Усе віддати найсильнішому"], a: 1, e: "Так команда і працює ефективно, і росте. Стереотипи заважають обом цілям." },
+  { q: "Контрольна точка — це…", o: ["Перерва в роботі", "Момент, коли команда перевіряє, чи досягнуто проміжного результату", "Остання задача проєкту"], a: 1, e: "Наприклад, «каркас зібрано» чи «тиждень даних зібрано». Так відставання видно рано." }
+]);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ресурси й бюджет проєкту</title>
+<meta name="description" content="STEM-проєкт: види ресурсів, кошторис із резервом, джерела фінансування та власний бюджет проєкту.">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+/* Ідея: скарбник проєкту — кошторис як касова стрічка: кожна позиція «пробивається» в чек, а шкала ліміту показує, чи вистачить грошей */
+:root{--accent:var(--yellow)}
+.res-types{display:grid;gap:8px}
+@media(min-width:640px){.res-types{grid-template-columns:repeat(5,1fr)}}
+.res-types div{border:2px solid var(--ink);border-radius:12px;padding:10px;background:var(--card);box-shadow:3px 3px 0 var(--line);font-size:14px}
+.res-types b{display:block;font-size:16px;margin-bottom:2px}
+.need{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.need.ok{border-color:var(--ok)}
+.need.no{border-color:var(--bad);background:var(--badbg)}
+.need .opts-row{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.need .opts-row button{text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.need .opts-row button[aria-pressed=true]{border-color:var(--ink);box-shadow:3px 3px 0 var(--line)}
+.need .opts-row button b{white-space:nowrap}
+.need .note{font-size:14px;margin-top:6px;color:var(--muted)}
+.layout{display:grid;gap:14px}
+@media(min-width:760px){.layout{grid-template-columns:1.5fr 1fr;align-items:start}.receipt{position:sticky;top:64px}}
+.receipt{background:#fffdf3;color:#15171a;border:2px dashed #15171a;border-radius:6px;padding:14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.receipt h3{text-align:center;font-family:inherit;letter-spacing:.1em}
+.receipt .ln{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted #999;padding:2px 0}
+.receipt .ln.tot{font-weight:800;font-size:16px;border-bottom:0;border-top:2px solid #15171a;margin-top:6px;padding-top:6px}
+.limit{height:14px;border-radius:999px;background:#e5e5e5;overflow:hidden;margin:10px 0 4px;border:1.5px solid #15171a}
+.limit i{display:block;height:100%;background:#1f9d55;transition:width .3s}
+.limit.over i{background:#d6334a}
+.stamp{display:inline-block;border:3px solid currentColor;border-radius:8px;padding:4px 10px;font-weight:900;transform:rotate(-4deg);margin-top:8px;font-family:system-ui,sans-serif}
+.stamp.ok{color:#1f9d55}.stamp.no{color:#d6334a}
+@keyframes slam{from{transform:scale(1.6) rotate(-4deg);opacity:0}to{transform:scale(1) rotate(-4deg);opacity:1}}
+.stamp.anim{animation:slam .25s ease-out}
+@media (prefers-reduced-motion: reduce){.stamp.anim{animation:none}}
+.bt{width:100%;border-collapse:collapse;margin-top:8px}
+.bt th,.bt td{border-bottom:1.5px solid var(--line);padding:4px;text-align:left;vertical-align:middle}
+.bt input,.bt select{padding:6px 8px;font-size:15px}
+.bt td.num{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
+.bt .del{border:0;background:none;color:var(--bad);font-size:20px;cursor:pointer;padding:0 6px}
+.tbl-wrap{overflow-x:auto}
+.out{white-space:pre-wrap;border:2px dashed var(--line);border-radius:12px;padding:10px 12px;min-height:3em;margin-top:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html#stem">← До курсу «STEM-проєкт»</a>
+  <header class="hero">
+    <small>Заняття 14 · STEM-проєкт: від ідеї до втілення · 10 клас</small>
+    <h1>Ресурси й бюджет проєкту</h1>
+    <p>Тепер ти скарбник чи скарбниця «Розумної теплиці». Перелічи, що потрібно, знайди безкоштовні рішення й склади кошторис, у який вміститься резерв.</p>
+    <div class="score" aria-live="polite">Бали: <span data-score>0</span> / <span data-max>0</span></div>
+  </header>
+  <nav class="tabs" aria-label="Розділи">
+    <button data-tab="theory">1. Ресурси й кошторис</button>
+    <button data-tab="types" data-break="5">2. Який це ресурс?</button>
+    <button data-tab="shop">3. Кошторис теплиці</button>
+    <button data-tab="mybudget">4. Мій бюджет</button>
+    <button data-tab="quiz-tab">5. Перевір себе</button>
+    <button data-tab="final">Підсумок</button>
+  </nav>
+
+  <section class="panel" id="theory">
+    <div class="card">
+      <h2>Ресурс — усе, без чого проєкт не відбудеться</h2>
+      <p class="lead">Гроші — лише один із п'яти видів ресурсів. Часто бракує не грошей, а часу або людини з потрібним умінням.</p>
+      <div class="res-types">
+        <div><b>🧰 Матеріальні</b>компоненти, інструменти, обладнання, приміщення</div>
+        <div><b>👥 Людські</b>учасники, їхні вміння, консультанти, наставники</div>
+        <div><b>⏳ Часові</b>тижні до дедлайну, години на кожну задачу</div>
+        <div><b>📚 Інформаційні</b>статті, інструкції, відкриті дані, зразки</div>
+        <div><b>💰 Фінансові</b>гроші: шкільний бюджет, грант, спонсор, внесок</div>
+      </div>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Кошторис — таблиця витрат</h3>
+        <div class="code">Найменування | Кількість | Ціна | Сума | Джерело
+Датчик вологості | 2 | 95 | 190 | купити
+Arduino UNO      | 1 |  0 |   0 | школа
+──────────────────────────────────────
+Разом: 190 грн   Резерв 10 %: 19 грн
+Бюджет: 209 грн</div>
+        <p><b>Сума</b> = кількість × ціна. <b>Резерв</b> 10–15 % — на непередбачене: брак, зміну цін, доставку.</p>
+      </div>
+      <div class="card">
+        <h3>Як заощадити чесно</h3>
+        <ul class="tight">
+          <li>позичити обладнання в школі чи в лабораторії;</li>
+          <li>повторно використати пляшки, коробки, рейки;</li>
+          <li>порівняти ціни щонайменше у двох магазинах;</li>
+          <li>шукати грант, спонсора або допомогу громади.</li>
+        </ul>
+        <div class="tip"><b>Але:</b> не заощаджуй на тому, що робить проєкт небезпечним або не виконує мету. Позичене й безкоштовне теж записують у кошторис із ціною 0.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="types">
+    <div class="card">
+      <h2>Який це ресурс?</h2>
+      <p class="lead">Віднеси кожен пункт до виду ресурсу.</p>
+      <div id="types-sort"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="shop">
+    <div class="card">
+      <h2>Кошторис «Розумної теплиці»</h2>
+      <p class="lead">Ліміт школи — <b><span id="limit-txt"></span> грн</b> разом із резервом <span id="reserve-txt"></span> %. Для кожної потреби обери варіант. Бали отримаєш за кожен придатний вибір і ще один — якщо кошторис вміститься в ліміт.</p>
+      <div class="layout">
+        <div id="needs"></div>
+        <div class="receipt" aria-live="polite">
+          <h3>КОШТОРИС</h3>
+          <div id="receipt-lines"></div>
+          <div class="limit" id="limit-bar"><i style="width:0"></i></div>
+          <div id="limit-note"></div>
+          <div class="row" style="margin-top:10px"><button class="btn" id="shop-check" type="button">Подати на затвердження</button></div>
+          <div id="shop-stamp"></div>
+        </div>
+      </div>
+      <div class="fb" id="shop-fb" aria-live="polite"></div>
+      <div class="row" style="margin-top:10px"><button class="btn ghost" id="shop-reset" type="button">Почати знову</button></div>
+    </div>
+  </section>
+
+  <section class="panel" id="mybudget">
+    <div class="card">
+      <h2>Бюджет мого проєкту</h2>
+      <p class="lead">Чернетка для домашнього завдання. Додай позиції, вкажи джерело кожної, обери резерв. Дані зберігаються лише в цьому браузері.</p>
+      <label class="f" for="mb-project">Назва проєкту</label>
+      <input type="text" id="mb-project" placeholder="Наприклад: розумна теплиця для шкільного саду">
+      <div class="tbl-wrap">
+        <table class="bt">
+          <thead><tr><th>Найменування</th><th>К-сть</th><th>Ціна, грн</th><th>Джерело</th><th>Сума</th><th></th></tr></thead>
+          <tbody id="mb-rows"></tbody>
+        </table>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn ghost" id="mb-add" type="button">+ Позиція</button>
+        <label for="mb-reserve" style="font-weight:700">Резерв</label>
+        <select id="mb-reserve" style="width:auto"><option value="10">10 %</option><option value="15">15 %</option><option value="20">20 %</option></select>
+      </div>
+      <div class="out" id="mb-out" aria-live="polite"></div>
+      <div class="row" style="margin-top:8px"><button class="btn ghost" id="mb-copy" type="button">Копіювати кошторис</button></div>
+      <div class="fb" id="mb-fb" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="quiz-tab">
+    <div class="card"><h2>Перевір себе</h2><div id="quiz"></div></div>
+  </section>
+
+  <section class="panel" id="final">
+    <div class="card final"><h2>Твій результат</h2><div class="big"><span data-score>0</span> / <span data-max>0</span></div><p class="lead" data-final-msg></p></div>
+    <div class="card"><h3>Рефлексія</h3><ul class="tight"><li>Яку позицію свого кошторису можна отримати безкоштовно?</li><li>Чого в проєкті бракує найбільше: грошей, часу чи вмінь?</li></ul></div>
+  </section>
+  <footer>Інтерактив · <a href="teacher.html">План уроку для вчителя</a> · працює без реєстрації</footer>
+</div>
+<script src="../../assets/lesson.js"></script>
+<script src="../../assets/stem/plan.js"></script>
+<script>
+(function(){
+var P = Stem.plan;
+Lesson.messages.high = "Кошторис затверджено! Ти рахуєш точно й заощаджуєш без шкоди для мети.";
+Lesson.messages.low = "Перечитай, як рахувати суму й резерв, і спробуй зібрати кошторис ще раз.";
+function money(n){ return (Math.round(n * 100) / 100).toLocaleString("uk-UA") + " грн"; }
+
+Lesson.sort("#types-sort", {
+  choices: ["Матеріальні", "Людські", "Часові", "Інформаційні", "Фінансові"],
+  items: [
+    { s: "Консультація вчителя фізики щодо живлення помпи", a: 1, e: "Знання й допомога людини — людський ресурс." },
+    { s: "3D-принтер у кабінеті інформатики", a: 0, e: "Обладнання — матеріальний ресурс, навіть якщо воно не наше, а позичене." },
+    { s: "Дві перерви щотижня, щоб доглядати рослини", a: 2, e: "Час команди теж обмежений, і його треба планувати." },
+    { s: "Відкриті дані метеостанції про температуру в місті", a: 3, e: "Дані й інформація — інформаційний ресурс." },
+    { s: "Мікрогрант громади на 2000 грн", a: 4, e: "Гроші — фінансовий ресурс." },
+    { s: "Навичка паяння в однокласника", a: 1, e: "Пастка: це не «інструмент», а вміння людини — людський ресурс." },
+    { s: "Пластикові пляшки, які зібрав клас", a: 0, e: "Безкоштовні матеріали — теж матеріальний ресурс." },
+    { s: "Інструкція до модуля реле від виробника", a: 3, e: "Документація — інформаційний ресурс." }
+  ]
+});
+
+/* ---- Кошторис теплиці ---- */
+document.getElementById("limit-txt").textContent = P.BUDGET_LIMIT;
+document.getElementById("reserve-txt").textContent = P.BUDGET_RESERVE;
+var shopScore = Lesson.register(P.BUDGET_NEEDS.length + 1);
+var choice = {}, checked = false;
+function renderNeeds(){
+  document.getElementById("needs").innerHTML = P.BUDGET_NEEDS.map(function(n, idx){
+    var cls = "need";
+    if (checked && choice[n.id] !== undefined) cls += n.options[choice[n.id]].ok ? " ok" : " no";
+    return '<div class="' + cls + '"><b>' + (idx + 1) + ". " + Lesson.esc(n.need) + '</b><div class="opts-row">' +
+      n.options.map(function(o, k){
+        return '<button type="button" data-need="' + n.id + '" data-k="' + k + '" aria-pressed="' + (choice[n.id] === k) + '"' + (checked ? " disabled" : "") + '><span>' + Lesson.esc(o.label) + "</span><b>" + money(o.price) + "</b></button>";
+      }).join("") + "</div>" +
+      (checked && choice[n.id] !== undefined ? '<div class="note">' + Lesson.esc(n.options[choice[n.id]].note) + "</div>" : "") + "</div>";
+  }).join("");
+}
+function renderReceipt(){
+  var r = P.checkBudget(choice);
+  var lines = P.BUDGET_NEEDS.filter(function(n){ return choice[n.id] !== undefined; }).map(function(n){
+    var o = n.options[choice[n.id]];
+    return '<div class="ln"><span>' + Lesson.esc(n.need) + "</span><span>" + money(o.price) + "</span></div>";
+  });
+  lines.push('<div class="ln"><span>Разом</span><span>' + money(r.subtotal) + "</span></div>");
+  lines.push('<div class="ln"><span>Резерв ' + P.BUDGET_RESERVE + " %</span><span>" + money(r.reserve) + "</span></div>");
+  lines.push('<div class="ln tot"><span>БЮДЖЕТ</span><span>' + money(r.total) + "</span></div>");
+  document.getElementById("receipt-lines").innerHTML = lines.join("");
+  var bar = document.getElementById("limit-bar");
+  bar.classList.toggle("over", !r.fits);
+  bar.querySelector("i").style.width = Math.min(100, r.total / P.BUDGET_LIMIT * 100) + "%";
+  document.getElementById("limit-note").textContent = r.fits ? "Залишок ліміту: " + money(P.BUDGET_LIMIT - r.total) : "Перевищення: " + money(r.total - P.BUDGET_LIMIT);
+  document.getElementById("shop-check").disabled = checked || !r.complete;
+}
+document.getElementById("needs").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-need]");
+  if (!b || checked) return;
+  choice[b.dataset.need] = Number(b.dataset.k);
+  renderNeeds(); renderReceipt();
+});
+document.getElementById("shop-check").addEventListener("click", function(){
+  var r = P.checkBudget(choice);
+  if (!r.complete) return;
+  checked = true;
+  Lesson.setScore(shopScore, r.okCount + (r.fits ? 1 : 0));
+  renderNeeds(); renderReceipt();
+  var fb = document.getElementById("shop-fb");
+  var msg = [];
+  if (r.bad.length) msg.push("Непридатних рішень: " + r.bad.length + " — вони підводять мету або безпеку. Прочитай пояснення під позиціями, позначеними червоним.");
+  if (!r.fits) msg.push("Кошторис із резервом перевищує ліміт на " + money(r.total - P.BUDGET_LIMIT) + ". Пошукай, що можна позичити або зробити самим.");
+  fb.className = "fb show " + (r.solved ? "ok" : "no");
+  fb.textContent = r.solved ? "Усе придатне, і з резервом ти вклалися в ліміт. Залишок " + money(P.BUDGET_LIMIT - r.total) + " — хороший запас." : msg.join(" ");
+  document.getElementById("shop-stamp").innerHTML = '<span class="stamp anim ' + (r.solved ? "ok" : "no") + '">' + (r.solved ? "ЗАТВЕРДЖЕНО" : "НА ДООПРАЦЮВАННЯ") + "</span>";
+});
+document.getElementById("shop-reset").addEventListener("click", function(){
+  choice = {}; checked = false; Lesson.setScore(shopScore, 0);
+  var fb = document.getElementById("shop-fb"); fb.className = "fb"; fb.textContent = "";
+  document.getElementById("shop-stamp").innerHTML = "";
+  renderNeeds(); renderReceipt();
+});
+renderNeeds(); renderReceipt();
+
+/* ---- Мій бюджет ---- */
+var KEY = "stem-14-budget-v1";
+var SOURCES = ["купити", "школа", "позичити", "повторне використання", "спонсор / грант", "власний внесок"];
+var mb = { project: "", reserve: "10", rows: [{ name: "", qty: 1, price: 0, src: "купити" }] };
+try { var s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.rows) mb = s; } catch (e) {}
+document.getElementById("mb-project").value = mb.project || "";
+document.getElementById("mb-reserve").value = mb.reserve || "10";
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(mb)); } catch (e) {} }
+function renderRows(){
+  document.getElementById("mb-rows").innerHTML = mb.rows.map(function(r, k){
+    return "<tr data-k=\"" + k + "\">" +
+      '<td><input type="text" data-f="name" aria-label="Найменування ' + (k + 1) + '" value="' + Lesson.esc(r.name) + '"></td>' +
+      '<td><input type="number" min="0" step="1" data-f="qty" aria-label="Кількість ' + (k + 1) + '" value="' + Lesson.esc(r.qty) + '" style="width:70px"></td>' +
+      '<td><input type="number" min="0" step="0.01" data-f="price" aria-label="Ціна ' + (k + 1) + '" value="' + Lesson.esc(r.price) + '" style="width:100px"></td>' +
+      '<td><select data-f="src" aria-label="Джерело ' + (k + 1) + '">' + SOURCES.map(function(x){ return "<option" + (x === r.src ? " selected" : "") + ">" + x + "</option>"; }).join("") + "</select></td>" +
+      '<td class="num" data-sum></td><td><button class="del" type="button" aria-label="Видалити позицію ' + (k + 1) + '">×</button></td></tr>';
+  }).join("");
+  renderTotals();
+}
+function renderTotals(){
+  var b = P.budget(mb.rows, mb.reserve);
+  document.querySelectorAll("#mb-rows tr").forEach(function(tr){
+    var r = mb.rows[Number(tr.dataset.k)];
+    tr.querySelector("[data-sum]").textContent = money((Number(r.qty) || 0) * (Number(r.price) || 0));
+  });
+  var lines = ["КОШТОРИС: " + (mb.project || "—"), ""];
+  mb.rows.forEach(function(r, k){
+    if (!String(r.name).trim()) return;
+    lines.push((k + 1) + ". " + r.name.trim() + " — " + (Number(r.qty) || 0) + " × " + money(Number(r.price) || 0) + " = " + money((Number(r.qty) || 0) * (Number(r.price) || 0)) + " (" + r.src + ")");
+  });
+  lines.push("", "Разом: " + money(b.subtotal), "Резерв " + mb.reserve + " %: " + money(b.reserve), "БЮДЖЕТ ПРОЄКТУ: " + money(b.total));
+  document.getElementById("mb-out").textContent = lines.join("\n");
+}
+var tbody = document.getElementById("mb-rows");
+tbody.addEventListener("input", function(e){
+  var f = e.target.dataset.f; if (!f) return;
+  mb.rows[Number(e.target.closest("tr").dataset.k)][f] = e.target.value;
+  save(); renderTotals();
+});
+tbody.addEventListener("change", function(e){
+  if (e.target.dataset.f !== "src") return;
+  mb.rows[Number(e.target.closest("tr").dataset.k)].src = e.target.value; save(); renderTotals();
+});
+tbody.addEventListener("click", function(e){
+  if (!e.target.classList.contains("del")) return;
+  mb.rows.splice(Number(e.target.closest("tr").dataset.k), 1);
+  if (!mb.rows.length) mb.rows.push({ name: "", qty: 1, price: 0, src: "купити" });
+  save(); renderRows();
+});
+document.getElementById("mb-add").addEventListener("click", function(){ mb.rows.push({ name: "", qty: 1, price: 0, src: "купити" }); save(); renderRows(); });
+document.getElementById("mb-project").addEventListener("input", function(e){ mb.project = e.target.value; save(); renderTotals(); });
+document.getElementById("mb-reserve").addEventListener("change", function(e){ mb.reserve = e.target.value; save(); renderTotals(); });
+document.getElementById("mb-copy").addEventListener("click", function(){
+  var fb = document.getElementById("mb-fb"), text = document.getElementById("mb-out").textContent;
+  if (!navigator.clipboard){ fb.className = "fb show no"; fb.textContent = "Копіювання недоступне. Виділи текст і скопіюй вручну."; return; }
+  navigator.clipboard.writeText(text).then(function(){ fb.className = "fb show ok"; fb.textContent = "Кошторис скопійовано."; },
+    function(){ fb.className = "fb show no"; fb.textContent = "Браузер не дозволив копіювати. Виділи текст вручну."; });
+});
+renderRows();
+
+Lesson.quiz("#quiz", [
+  { q: "Три датчики по 95 грн і помпа за 160 грн. Скільки разом?", o: ["255 грн", "445 грн", "350 грн"], a: 1, e: "3 × 95 = 285, 285 + 160 = 445 грн. Сума рядка — це кількість × ціна." },
+  { q: "Компоненти коштують 640 грн, резерв 15 %. Який бюджет проєкту?", o: ["655 грн", "736 грн", "704 грн"], a: 1, e: "15 % від 640 — це 96 грн. 640 + 96 = 736 грн." },
+  { q: "Навіщо в кошторисі резерв?", o: ["Щоб купити щось для себе", "На непередбачене: брак, зміну цін, доставку", "Резерв не потрібен, якщо все порахувати"], a: 1, e: "Навіть точний план не враховує всіх випадковостей, тому резерв — 10–15 %." },
+  { q: "Плату позичили в школі. Як записати її в кошторис?", o: ["Не записувати", "Записати з ціною 0 і джерелом «школа»", "Записати повну ціну як витрату"], a: 1, e: "Кошторис показує всі потрібні ресурси. Так видно, що плату треба повернути, і хто її надав." },
+  { q: "Яка економія недоречна?", o: ["Пляшка замість нової ємності", "Під'єднати помпу прямо до піна, щоб не купувати реле", "Рейки й плівка замість готової теплиці"], a: 1, e: "Пін не витримає струму помпи. Економія, що створює небезпеку, — погане рішення." },
+  { q: "У команди є гроші, але ніхто не вміє програмувати. Якого ресурсу бракує?", o: ["Фінансового", "Людського", "Часового"], a: 1, e: "Бракує вміння — це людський ресурс. Його можна знайти: наставник, курс, новий учасник." }
+]);
+})();
+</script>
+</body>
+</html>

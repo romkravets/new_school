@@ -80,6 +80,38 @@ window.LESSONS = [
     tags: ["Arduino", "RGB", "ШІМ"]
   },
   {
+    folder: "13-stem-methods-risks",
+    program: "stem",
+    num: 13,
+    status: "ready",
+    teacher: true,
+    tags: ["STEM", "методи дослідження", "ризики"]
+  },
+  {
+    folder: "14-stem-budget",
+    program: "stem",
+    num: 14,
+    status: "ready",
+    teacher: true,
+    tags: ["STEM", "ресурси", "кошторис"]
+  },
+  {
+    folder: "15-stem-team-schedule",
+    program: "stem",
+    num: 15,
+    status: "ready",
+    teacher: true,
+    tags: ["STEM", "ролі", "графік Ганта"]
+  },
+  {
+    folder: "16-stem-semester-review",
+    program: "stem",
+    num: 16,
+    status: "ready",
+    teacher: true,
+    tags: ["STEM", "захист", "підсумковий тест"]
+  },
+  {
     folder: "18-py-types",
     program: "inf10deep",
     num: 18,

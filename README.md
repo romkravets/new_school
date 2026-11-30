@@ -18,6 +18,7 @@ data/course-labs.js        зіставлення тем «Розумних пл
 documents/                 вхідні календарні плани для «Мрії»
 documents/rp/LAB_1, LAB_2  PDF лабораторних «Розумних плат» (латинські назви папок)
 assets/boards/             модулі логіки уроків 11–15 курсу «Розумні плати»
+assets/stem/plan.js        логіка уроків 13–16 курсу «STEM-проєкт»
 tests/                     тести vitest + jsdom (npm test)
 taskbook/index.html        Задачник з автоперевіркою Python
 taskbook/solutions/        еталонні розв'язки <тема>/<id>.py
@@ -49,6 +50,10 @@ lessons/                    готові уроки та картки вчите
 - `rgb.js` (`Boards.rgb`) — RGB-світлодіод: `clamp`, `toCss`, `toSketch`, `matches`, `hint`, `dutyCycle`.
 
 Сцена `assets/scenes/rgb-cube.js` показує куб кольорів для уроку 15 (без WebGL лишається `rgb-cube.svg`).
+
+## Курс «STEM-проєкт» (stem): уроки 13–16
+
+Уроки `lessons/13-stem-methods-risks` … `lessons/16-stem-semester-review` завершують І семестр на наскрізному прикладі «Розумна теплиця»: методи дослідження й матриця ризиків (13), ресурси й кошторис із резервом (14), ролі й графік Ганта із залежностями (15), захист графіків, лист журі й підсумковий тест з оцінкою за 12-бальною шкалою (16). Уроки 13–15 мають вкладку-чернетку для домашнього завдання (реєстр ризиків, бюджет, таймлайн), що зберігається в `localStorage`. Логіка — у `assets/stem/plan.js` (`Stem.plan`: `riskLevel`, `budget`, `checkBudget`, `checkSchedule`, `earliestFinish`, `grade12`), плани на 45 хв — `stem:13..16` у `data/teacher-plans.js`, тести — `tests/lessons/stem-pages.test.js`.
 
 ## Курс «Інформатика, поглиблений рівень» (inf10deep): уроки 18–25
 

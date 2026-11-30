@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Захист графіків і підсумок І семестру</title>
+<meta name="description" content="STEM-проєкт: як за 3 хвилини представити графік реалізації, взаємооцінювання за критеріями і підсумковий тест за І семестр.">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+/* Ідея: день захисту — сцена з таймером для команди, лист журі для слухачів і підсумковий іспит, що закінчується оцінкою з 12 */
+:root{--accent:var(--pink)}
+.pitch{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pitch li{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:start;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;background:var(--card);box-shadow:3px 3px 0 var(--line)}
+.pitch .t{font:800 15px ui-monospace,Menlo,Consolas,monospace;background:var(--accent);color:#15171a;border-radius:8px;text-align:center;padding:4px 0}
+.pitch li.now{outline:3px solid var(--blue)}
+.timer{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0}
+.timer .clock{font:900 42px ui-monospace,Menlo,Consolas,monospace;min-width:150px}
+.timer .clock.over{color:var(--bad)}
+.rubric{display:grid;gap:8px}
+.crit{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.crit p{margin:2px 0 6px;font-size:14px;color:var(--muted)}
+.crit .pick{display:flex;flex-wrap:wrap;gap:6px}
+.crit .pick button{border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.crit .pick button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chain{display:grid;gap:8px}
+@media(min-width:640px){.chain{grid-template-columns:1fr 1fr}}
+.chain button{text-align:left;border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer;box-shadow:3px 3px 0 var(--line)}
+.chain button:disabled{cursor:default}
+.chain button.done{background:var(--okbg);border-color:var(--ok)}
+.chain button .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ok);color:#fff;font-weight:900;margin-right:8px}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.chain button.miss{animation:shake .25s;border-color:var(--bad)}
+@media (prefers-reduced-motion: reduce){.chain button.miss{animation:none}}
+.grade{font-size:64px;font-weight:900;line-height:1}
+.out{white-space:pre-wrap;border:2px dashed var(--line);border-radius:12px;padding:10px 12px;min-height:3em;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html#stem">← До курсу «STEM-проєкт»</a>
+  <header class="hero">
+    <small>Заняття 16 · STEM-проєкт: від ідеї до втілення · 10 клас</small>
+    <h1>Захист графіків і підсумок семестру</h1>
+    <p>День захисту: команди за 3 хвилини показують, як втілять свій проєкт, слухачі працюють журі, а наприкінці — підсумковий тест за І семестр.</p>
+    <div class="score" aria-live="polite">Бали: <span data-score>0</span> / <span data-max>0</span></div>
+  </header>
+  <nav class="tabs" aria-label="Розділи">
+    <button data-tab="pitch-tab">1. Захист за 3 хвилини</button>
+    <button data-tab="jury">2. Лист журі</button>
+    <button data-tab="chain-tab" data-break="5">3. Шлях проєкту</button>
+    <button data-tab="exam">4. Підсумковий тест</button>
+    <button data-tab="final">Підсумок</button>
+  </nav>
+
+  <section class="panel" id="pitch-tab">
+    <div class="card">
+      <h2>Структура захисту</h2>
+      <p class="lead">Три хвилини — мало, тому кожна частина має свій час. Головне на слайді — графік реалізації, решта його пояснює.</p>
+      <ol class="pitch" id="pitch-list">
+        <li data-from="0"><span class="t">0:00</span><div><b>Проблема</b> — одним реченням: кого вона стосується і чому важлива саме тут.</div></li>
+        <li data-from="20"><span class="t">0:20</span><div><b>Мета й гіпотеза</b> — що створите і що перевірите.</div></li>
+        <li data-from="45"><span class="t">0:45</span><div><b>Графік реалізації</b> — етапи по тижнях, контрольні точки, хто відповідає. Покажіть критичний шлях і запас часу.</div></li>
+        <li data-from="105"><span class="t">1:45</span><div><b>Ризики</b> — 1–2 найвищі з реєстру й що з ними робите.</div></li>
+        <li data-from="135"><span class="t">2:15</span><div><b>Ресурси й бюджет</b> — загальна сума з резервом і що беретеся отримати безкоштовно.</div></li>
+        <li data-from="160"><span class="t">2:40</span><div><b>Що далі</b> — перший крок у ІІ семестрі: прототип.</div></li>
+      </ol>
+      <div class="timer">
+        <div class="clock" id="clock" aria-live="off">3:00</div>
+        <button class="btn" id="timer-start" type="button">Старт</button>
+        <button class="btn ghost" id="timer-reset" type="button">Скинути</button>
+      </div>
+      <div class="tip"><b>Порада:</b> говоріть до класу, а не до слайда. Кожен у команді озвучує свою частину — так видно, що ролі розподілено насправді.</div>
+    </div>
+  </section>
+
+  <section class="panel" id="jury">
+    <div class="card">
+      <h2>Лист журі</h2>
+      <p class="lead">Оціни виступ іншої команди за п'ятьма критеріями: 0 — немає, 1 — частково, 2 — повністю. Обов'язково напиши, що сподобалося і що порадиш. Ці бали не входять у твій результат.</p>
+      <label class="f" for="jury-team">Команда / проєкт</label>
+      <input type="text" id="jury-team" placeholder="Наприклад: команда 3, «Розумна теплиця»">
+      <div class="rubric" id="rubric" style="margin-top:10px"></div>
+      <div class="grid g2" style="margin-top:10px">
+        <div><label class="f" for="jury-plus">Що сподобалося</label><textarea id="jury-plus"></textarea></div>
+        <div><label class="f" for="jury-tip">Що порадиш</label><textarea id="jury-tip"></textarea></div>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="jury-build" type="button">Сформувати відгук</button><button class="btn ghost" id="jury-copy" type="button">Копіювати</button><button class="btn ghost" id="jury-reset" type="button">Нова команда</button></div>
+      <div class="out" id="jury-out" aria-live="polite"></div>
+      <div class="fb" id="jury-fb" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="chain-tab">
+    <div class="card">
+      <h2>Шлях проєкту</h2>
+      <p class="lead">Натискай етапи в тому порядку, у якому команда проходила їх цього семестру. Бал за етап — якщо влучиш з першої спроби.</p>
+      <div class="chain" id="chain"></div>
+      <div class="fb" id="chain-fb" aria-live="polite"></div>
+      <div class="row" style="margin-top:10px"><button class="btn ghost" id="chain-reset" type="button">Почати знову</button></div>
+    </div>
+  </section>
+
+  <section class="panel" id="exam">
+    <div class="card"><h2>Підсумковий тест за І семестр</h2><p class="lead">Питання з усіх тем семестру: від актуальності STEM до графіка реалізації.</p><div id="quiz"></div></div>
+  </section>
+
+  <section class="panel" id="final">
+    <div class="card final">
+      <h2>Твій результат</h2>
+      <div class="big"><span data-score>0</span> / <span data-max>0</span></div>
+      <p>Орієнтовна оцінка за 12-бальною шкалою:</p>
+      <div class="grade" id="grade12">—</div>
+      <p class="lead" id="grade-level"></p>
+      <p class="lead" data-final-msg></p>
+    </div>
+    <div class="card">
+      <h3>Звіт для вчителя</h3>
+      <label class="f" for="rep-name">Ім'я та прізвище</label>
+      <input type="text" id="rep-name">
+      <div class="row" style="margin-top:10px"><button class="btn" id="rep-copy" type="button">Скопіювати звіт</button></div>
+      <div class="out" id="rep-out"></div>
+      <div class="fb" id="rep-fb" aria-live="polite"></div>
+    </div>
+    <div class="card"><h3>Рефлексія</h3><ul class="tight"><li>Який етап проєкту цього семестру дався найважче і чому?</li><li>Що у вашому графіку зміните після відгуків журі?</li></ul></div>
+  </section>
+  <footer>Інтерактив · <a href="teacher.html">План уроку для вчителя</a> · працює без реєстрації</footer>
+</div>
+<script src="../../assets/lesson.js"></script>
+<script src="../../assets/stem/plan.js"></script>
+<script>
+(function(){
+var P = Stem.plan;
+Lesson.messages.high = "Семестр підкорено: ти готовий чи готова будувати прототип.";
+Lesson.messages.mid = "Добрий результат. Переглянь теми, де були помилки, перед ІІ семестром.";
+Lesson.messages.low = "Повтори матеріал семестру: проблема → ідея → мета → план → ризики → бюджет → графік.";
+
+/* ---- Таймер ---- */
+var LIMIT = 180, left = LIMIT, tick = null;
+var clock = document.getElementById("clock"), startBtn = document.getElementById("timer-start");
+function fmt(s){ var a = Math.abs(s); return (s < 0 ? "−" : "") + Math.floor(a / 60) + ":" + String(a % 60).padStart(2, "0"); }
+function renderClock(){
+  clock.textContent = fmt(left);
+  clock.classList.toggle("over", left < 0);
+  var el = LIMIT - left, items = document.querySelectorAll("#pitch-list li"), cur = null;
+  items.forEach(function(li){ if (el >= Number(li.dataset.from)) cur = li; });
+  items.forEach(function(li){ li.classList.toggle("now", tick !== null && li === cur); });
+}
+startBtn.addEventListener("click", function(){
+  if (tick){ clearInterval(tick); tick = null; startBtn.textContent = "Продовжити"; renderClock(); return; }
+  tick = setInterval(function(){ left--; renderClock(); }, 1000);
+  startBtn.textContent = "Пауза"; renderClock();
+});
+document.getElementById("timer-reset").addEventListener("click", function(){
+  if (tick) clearInterval(tick); tick = null; left = LIMIT; startBtn.textContent = "Старт"; renderClock();
+});
+renderClock();
+
+/* ---- Лист журі ---- */
+var CRITERIA = [
+  ["Проблема й мета", "Зрозуміло, яку проблему розв'язують і що саме створять."],
+  ["Графік реалізації", "Етапи по тижнях, залежності, контрольні точки, запас часу."],
+  ["Ролі", "У кожної задачі є відповідальний, навантаження рівномірне."],
+  ["Ризики й бюджет", "Названо головні ризики та реалістичну суму з резервом."],
+  ["Виступ", "Вклалися в 3 хвилини, говорили зрозуміло, відповіли на запитання."]
+];
+var marks = {};
+function renderRubric(){
+  document.getElementById("rubric").innerHTML = CRITERIA.map(function(c, k){
+    return '<div class="crit"><b>' + (k + 1) + ". " + c[0] + "</b><p>" + c[1] + '</p><div class="pick" role="group" aria-label="' + c[0] + '">' +
+      [0, 1, 2].map(function(v){ return '<button type="button" data-c="' + k + '" data-v="' + v + '" aria-pressed="' + (marks[k] === v) + '">' + v + "</button>"; }).join("") + "</div></div>";
+  }).join("");
+}
+document.getElementById("rubric").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-c]"); if (!b) return;
+  marks[b.dataset.c] = Number(b.dataset.v); renderRubric();
+});
+renderRubric();
+function jv(id){ return document.getElementById(id).value.trim(); }
+document.getElementById("jury-build").addEventListener("click", function(){
+  var fb = document.getElementById("jury-fb");
+  var missing = CRITERIA.filter(function(c, k){ return marks[k] === undefined; }).map(function(c){ return c[0].toLowerCase(); });
+  if (!jv("jury-plus")) missing.push("що сподобалося");
+  if (!jv("jury-tip")) missing.push("порада");
+  var total = CRITERIA.reduce(function(s, c, k){ return s + (marks[k] || 0); }, 0);
+  var lines = ["ВІДГУК ЖУРІ: " + (jv("jury-team") || "—")].concat(CRITERIA.map(function(c, k){ return "• " + c[0] + ": " + (marks[k] === undefined ? "—" : marks[k]) + " / 2"; }));
+  lines.push("Разом: " + total + " / 10", "Сподобалося: " + (jv("jury-plus") || "—"), "Порада: " + (jv("jury-tip") || "—"));
+  document.getElementById("jury-out").textContent = lines.join("\n");
+  fb.className = "fb show " + (missing.length ? "no" : "ok");
+  fb.textContent = missing.length ? "Бракує: " + missing.join(", ") + "." : "Відгук готовий. Передай його команді.";
+});
+document.getElementById("jury-copy").addEventListener("click", function(){
+  copy(document.getElementById("jury-out").textContent, document.getElementById("jury-fb"), "Відгук скопійовано.");
+});
+document.getElementById("jury-reset").addEventListener("click", function(){
+  marks = {}; ["jury-team", "jury-plus", "jury-tip"].forEach(function(id){ document.getElementById(id).value = ""; });
+  document.getElementById("jury-out").textContent = ""; document.getElementById("jury-fb").className = "fb"; renderRubric();
+});
+function copy(text, fb, okMsg){
+  if (!text){ fb.className = "fb show no"; fb.textContent = "Спершу сформуй текст."; return; }
+  if (!navigator.clipboard){ fb.className = "fb show no"; fb.textContent = "Копіювання недоступне. Виділи текст і скопіюй вручну."; return; }
+  navigator.clipboard.writeText(text).then(function(){ fb.className = "fb show ok"; fb.textContent = okMsg; },
+    function(){ fb.className = "fb show no"; fb.textContent = "Браузер не дозволив копіювати. Виділи текст вручну."; });
+}
+
+/* ---- Шлях проєкту ---- */
+var STAGES = [
+  ["Знайти проблему й довести її актуальність", "Усе починається з реальної проблеми: новини, відкриті дані, карта викликів."],
+  ["Згенерувати ідеї й обрати одну", "Мозковий штурм дає варіанти, а обґрунтування — вибір."],
+  ["Сформулювати мету, завдання й гіпотезу", "Мета каже, що створимо, гіпотеза — що перевіримо."],
+  ["Скласти план життєвого циклу проєкту", "План розбиває мету на етапи."],
+  ["Обрати методи дослідження й оцінити ризики", "Коли етапи відомі, видно, як перевіряти й що може піти не так."],
+  ["Визначити ресурси й порахувати бюджет", "Ресурси залежать від плану й від заходів проти ризиків."],
+  ["Розподілити обов'язки й скласти графік", "Графік ставить у часі задачі, на які вже є ресурси та люди."],
+  ["Представити графік і отримати відгук", "Захист — фініш І семестру й старт роботи над прототипом."]
+];
+var chainScore = Lesson.register(STAGES.length);
+var order, next, missed, shuffled;
+function shuffle(a){ var r = a.slice(); for (var i = r.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
+function initChain(){ next = 0; missed = false; shuffled = shuffle(STAGES.map(function(s, k){ return k; })); renderChain(); }
+function renderChain(){
+  document.getElementById("chain").innerHTML = shuffled.map(function(k){
+    var done = k < next;
+    return '<button type="button" data-k="' + k + '" class="' + (done ? "done" : "") + '"' + (done ? " disabled" : "") + ">" + (done ? '<span class="n">' + (k + 1) + "</span>" : "") + Lesson.esc(STAGES[k][0]) + "</button>";
+  }).join("");
+}
+document.getElementById("chain").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-k]"); if (!b || b.disabled) return;
+  var k = Number(b.dataset.k), fb = document.getElementById("chain-fb");
+  if (k === next){
+    if (!missed) Lesson.addScore(chainScore);
+    fb.className = "fb show ok"; fb.innerHTML = "<b>Етап " + (k + 1) + ".</b> " + Lesson.esc(STAGES[k][1]);
+    next++; missed = false; renderChain();
+    if (next === STAGES.length) fb.innerHTML += " <b>Шлях пройдено!</b>";
+  } else {
+    missed = true;
+    b.classList.remove("miss"); void b.offsetWidth; b.classList.add("miss");
+    fb.className = "fb show no"; fb.textContent = "Ще зарано: спершу потрібен етап " + (next + 1) + ". Подумай, без чого цей етап неможливий.";
+  }
+});
+document.getElementById("chain-reset").addEventListener("click", function(){ Lesson.setScore(chainScore, 0); document.getElementById("chain-fb").className = "fb"; initChain(); });
+initChain();
+
+/* ---- Підсумковий тест ---- */
+var EXAM = [
+  { q: "Що відрізняє STEAM/STREAM від STEM?", o: ["Додано мистецтво (Art), а в STREAM — ще й читання та письмо (Reading/wRiting)", "Там немає математики", "Це назви різних країн"], a: 0, e: "STEM — наука, технології, інженерія, математика. A додає мистецтво й дизайн, R — читання та письмо." },
+  { q: "Яка ознака саме проєктного навчання?", o: ["Учні переписують параграф", "Команда розв'язує реальну проблему й створює продукт", "Учитель розповідає, учні слухають"], a: 1, e: "У проєкті є реальна проблема, кінцевий продукт і самостійна робота команди." },
+  { q: "Що з цього — soft skill?", o: ["Паяння", "Програмування на Python", "Уміння домовлятися в команді"], a: 2, e: "Soft skills — комунікація, співпраця, критичне мислення. Паяння й програмування — hard skills." },
+  { q: "Звідки найкраще брати проблему для шкільного STEM-проєкту?", o: ["Вигадати таку, якої ніхто не має", "З цілей сталого розвитку й реальних викликів своєї громади", "З першого результату пошуку"], a: 1, e: "Проєкт важить більше, коли розв'язує справжню проблему поруч із тобою." },
+  { q: "Як перевірити актуальність проблеми?", o: ["Знайти дані, новини чи опитування, що її підтверджують", "Запитати лише себе", "Актуальність перевіряти не треба"], a: 0, e: "Актуальність доводять фактами: дані, джерела, думка тих, кого проблема стосується." },
+  { q: "Головне правило мозкового штурму на першому етапі?", o: ["Одразу критикувати слабкі ідеї", "Збирати якомога більше ідей без критики", "Записувати лише ідеї лідера"], a: 1, e: "Спершу кількість, оцінювання — потім. Критика на старті гасить незвичні ідеї." },
+  { q: "Що з цього — гіпотеза?", o: ["Зробити теплицю", "Якщо поливати за датчиком вологості, базилік витратить менше води без втрати росту", "Теплиця — це добре"], a: 1, e: "Гіпотеза — припущення, яке можна перевірити вимірюванням." },
+  { q: "Мета проєкту відповідає на питання…", o: ["Що саме ми створимо або змінимо", "Скільки це коштуватиме", "Хто виступатиме на захисті"], a: 0, e: "Мета — кінцевий результат. Бюджет і ролі — це вже засоби її досягти." },
+  { q: "Який метод доречний, щоб дізнатися, чи впливає колір плівки на температуру в теплиці?", o: ["Опитування", "Експеримент із контрольною групою", "Аналіз джерел"], a: 1, e: "Змінюємо один чинник і порівнюємо — експеримент." },
+  { q: "Ризик: ймовірність 3, вплив 1. Який рівень?", o: ["Низький", "Середній", "Високий"], a: 1, e: "3 × 1 = 3, це середній рівень (3–4)." },
+  { q: "Компоненти — 500 грн, резерв 10 %. Який бюджет?", o: ["510 грн", "550 грн", "600 грн"], a: 1, e: "10 % від 500 — 50 грн. 500 + 50 = 550 грн." },
+  { q: "Позичену в школі плату в кошторисі…", o: ["не пишуть", "пишуть із ціною 0 і джерелом «школа»", "пишуть як покупку"], a: 1, e: "Кошторис показує всі ресурси, а не лише куплені." },
+  { q: "Тестування залежить від каркаса (до тижня 3) і скетча (до тижня 4). Коли найраніше почати тест?", o: ["Тиждень 3", "Тиждень 4", "Тиждень 5"], a: 2, e: "Чекаємо на пізнішу задачу: скетч закінчується на тижні 4, тож тест — з тижня 5." },
+  { q: "«Відповідальні за презентацію — усі». У чому проблема?", o: ["Ні в чому", "Немає одного власника, тож кожен чекатиме на інших", "Забагато людей на сцені"], a: 1, e: "Допомагати можуть усі, але відповідати має одна людина." },
+  { q: "Що показують на захисті графіка реалізації насамперед?", o: ["Етапи по тижнях, контрольні точки й відповідальних", "Якомога більше анімації", "Повний текст реєстру ризиків"], a: 0, e: "Головне — як і коли команда втілить проєкт. Решта лише пояснює графік." }
+];
+Lesson.quiz("#quiz", EXAM);
+
+/* ---- Оцінка з 12 і звіт ---- */
+function totals(){
+  return { s: Number(document.querySelector("[data-score]").textContent), m: Number(document.querySelector("[data-max]").textContent) };
+}
+function renderGrade(){
+  var t = totals(), g = P.grade12(t.s, t.m);
+  document.getElementById("grade12").textContent = g;
+  document.getElementById("grade-level").textContent = "Рівень: " + P.gradeLevel(g) + ". Остаточну оцінку виставляє вчитель з урахуванням захисту.";
+  document.getElementById("rep-out").textContent = "STEM-проєкт · Підсумок І семестру\n" + (document.getElementById("rep-name").value.trim() || "Учень/учениця: —") +
+    "\nБали інтерактиву: " + t.s + " / " + t.m + "\nОрієнтовна оцінка: " + g + " (" + P.gradeLevel(g) + ")";
+}
+new MutationObserver(renderGrade).observe(document.querySelector(".score [data-score]"), { childList: true, characterData: true, subtree: true });
+document.getElementById("rep-name").addEventListener("input", renderGrade);
+document.getElementById("rep-copy").addEventListener("click", function(){ renderGrade(); copy(document.getElementById("rep-out").textContent, document.getElementById("rep-fb"), "Звіт скопійовано. Надішли його вчителю."); });
+renderGrade();
+})();
+</script>
+</body>
+</html>
