@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ШІ у творчих платформах. Підсумок І семестру</title>
+<meta name="description" content="ШІ-функції Canva, Notion і Miro, конвеєр творчого проєкту з кількох інструментів і підсумковий тест за І семестр курсу «Штучний інтелект і суспільство».">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+/* Ідея: творча студія з трьома робочими столами — дошка для ідей, блокнот для плану, полотно для дизайну; наприкінці — підсумковий іспит студії з оцінкою з 12 */
+:root{--accent:var(--lime)}
+.platforms{display:grid;gap:12px}
+@media(min-width:700px){.platforms{grid-template-columns:repeat(3,1fr)}}
+.pf{border:2px solid var(--ink);border-radius:16px;padding:14px;background:var(--card);box-shadow:5px 5px 0 var(--line)}
+.pf h3{display:flex;gap:8px;align-items:center}
+.pf .logo{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;font-weight:900;color:#15171a}
+.pf ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+.chain{display:grid;gap:8px}
+@media(min-width:640px){.chain{grid-template-columns:1fr 1fr}}
+.chain button{text-align:left;border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer;box-shadow:3px 3px 0 var(--line)}
+.chain button:disabled{cursor:default}
+.chain button.done{background:var(--okbg);border-color:var(--ok)}
+.chain button .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ok);color:#fff;font-weight:900;margin-right:8px}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.chain button.miss{animation:shake .25s;border-color:var(--bad)}
+@media (prefers-reduced-motion: reduce){.chain button.miss{animation:none}}
+.grade{font-size:64px;font-weight:900;line-height:1}
+.out{white-space:pre-wrap;border:2px dashed var(--line);border-radius:12px;padding:10px 12px;min-height:3em;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html#ai">← До курсу ШІ</a>
+  <header class="hero">
+    <small>Заняття 16 · Штучний інтелект і суспільство · 10 клас</small>
+    <h1>ШІ у творчих платформах. Підсумок семестру</h1>
+    <p>ШІ вже вбудовано в інструменти, якими ти користуєшся: дошки, блокноти, редактори дизайну. Розберися, що де робити, збери з них конвеєр творчого проєкту й пройди підсумковий тест за І семестр.</p>
+    <div class="score" aria-live="polite">Бали: <span data-score>0</span> / <span data-max>0</span></div>
+  </header>
+  <nav class="tabs" aria-label="Розділи">
+    <button data-tab="theory">1. Три платформи</button>
+    <button data-tab="which" data-break="5">2. Де це зробити?</button>
+    <button data-tab="pipeline">3. Конвеєр проєкту</button>
+    <button data-tab="exam">4. Підсумковий тест</button>
+    <button data-tab="final">Підсумок</button>
+  </nav>
+
+  <section class="panel" id="theory">
+    <div class="card">
+      <h2>ШІ всередині звичних інструментів</h2>
+      <p class="lead">Не обов'язково відкривати окремий чат-бот. Багато платформ додали ШІ-функції просто в редактор: виділив текст — попросив скоротити; намалював стікери — попросив згрупувати.</p>
+      <div class="platforms">
+        <div class="pf"><h3><span class="logo" style="background:var(--sky)">C</span>Canva</h3><p><b>Полотно для дизайну:</b> презентації, постери, дописи, короткі відео.</p><ul><li>чернетка дизайну або презентації за описом;</li><li>генерація й редагування зображень, видалення фону;</li><li>чернетка й переписування тексту на макеті.</li></ul></div>
+        <div class="pf"><h3><span class="logo" style="background:var(--yellow)">N</span>Notion</h3><p><b>Блокнот і база знань:</b> нотатки, плани, таблиці задач.</p><ul><li>підсумок довгої сторінки чи нотаток зустрічі;</li><li>чернетка тексту, переклад, зміна тону;</li><li>витяг списку задач із нотаток.</li></ul></div>
+        <div class="pf"><h3><span class="logo" style="background:var(--pink)">M</span>Miro</h3><p><b>Онлайн-дошка для команди:</b> стікери, ментальні карти, схеми.</p><ul><li>генерація ідей і ментальної карти за темою;</li><li>групування стікерів за темами;</li><li>схема чи діаграма з текстового опису.</li></ul></div>
+      </div>
+      <div class="tip"><b>Перед уроком і проєктом:</b> набір ШІ-функцій, ліміти й вікові обмеження в цих сервісах змінюються, частина функцій платна або доступна лише в освітніх акаунтах. Правила семестру діють і тут: не вводь персональних даних, перевіряй факти, позначай, де допомагав ШІ.</div>
+    </div>
+  </section>
+
+  <section class="panel" id="which">
+    <div class="card">
+      <h2>Де це зробити?</h2>
+      <p class="lead">Для кожного завдання обери платформу, де воно розв'язується найприродніше.</p>
+      <div id="which-sort"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="pipeline">
+    <div class="card">
+      <h2>Конвеєр творчого проєкту</h2>
+      <p class="lead">Клас готує кампанію «Тиждень без пластику». Натискай кроки в тому порядку, в якому їх варто виконувати. Бал за крок — якщо влучиш з першої спроби.</p>
+      <div class="chain" id="chain"></div>
+      <div class="fb" id="chain-fb" aria-live="polite"></div>
+      <div class="row" style="margin-top:10px"><button class="btn ghost" id="chain-reset" type="button">Почати знову</button></div>
+    </div>
+  </section>
+
+  <section class="panel" id="exam">
+    <div class="card"><h2>Підсумковий тест за І семестр</h2><p class="lead">15 питань з усіх тем семестру: від промптів і перевірки фактів до зображень, відео й аудіо.</p><div id="quiz"></div></div>
+  </section>
+
+  <section class="panel" id="final">
+    <div class="card final">
+      <h2>Твій результат</h2>
+      <div class="big"><span data-score>0</span> / <span data-max>0</span></div>
+      <p>Орієнтовна оцінка за 12-бальною шкалою:</p>
+      <div class="grade" id="grade12">—</div>
+      <p class="lead" id="grade-level"></p>
+      <p class="lead" data-final-msg></p>
+    </div>
+    <div class="card">
+      <h3>Звіт для вчителя</h3>
+      <label class="f" for="rep-name">Ім'я та прізвище</label>
+      <input type="text" id="rep-name">
+      <div class="row" style="margin-top:10px"><button class="btn" id="rep-copy" type="button">Скопіювати звіт</button></div>
+      <div class="out" id="rep-out"></div>
+      <div class="fb" id="rep-fb" aria-live="polite"></div>
+    </div>
+    <div class="card"><h3>Рефлексія</h3><ul class="tight"><li>Яке вміння з цього семестру ти вже використовуєш поза уроками?</li><li>У якій ситуації ти свідомо вирішиш не використовувати ШІ і чому?</li></ul></div>
+  </section>
+  <footer>Інтерактив · <a href="slides.html">Слайди</a> · <a href="teacher.html">План уроку для вчителя</a> · працює без реєстрації</footer>
+</div>
+<script src="../../assets/lesson.js"></script>
+<script>
+(function(){
+Lesson.messages.high = "Семестр підкорено: ти обираєш інструмент під задачу й перевіряєш результат.";
+Lesson.messages.mid = "Добрий результат. Переглянь теми, де були помилки, перед ІІ семестром.";
+Lesson.messages.low = "Повтори правила семестру: структура промпту, перевірка фактів, приватність, позначення ШІ.";
+
+Lesson.sort("#which-sort", {
+  choices: ["Canva", "Notion", "Miro"],
+  items: [
+    { s: "Зробити постер для шкільного концерту.", a: 0, e: "Візуальний макет — це Canva." },
+    { s: "Команда з п'яти людей одночасно накидає ідеї стікерами.", a: 2, e: "Спільна дошка для брейнстормінгу — Miro." },
+    { s: "Підсумувати двосторінкові нотатки зустрічі й витягти список задач.", a: 1, e: "Робота з довгим текстом і задачами — Notion." },
+    { s: "Згрупувати 40 стікерів з ідеями за темами.", a: 2, e: "Групування стікерів на дошці — типова ШІ-функція Miro." },
+    { s: "Перетворити план виступу на слайди з однаковим оформленням.", a: 0, e: "Дизайн презентації — Canva." },
+    { s: "Вести таблицю задач проєкту з дедлайнами й відповідальними.", a: 1, e: "Бази даних і трекери задач — сильна сторона Notion." },
+    { s: "Намалювати ментальну карту теми «ШІ у моєму житті».", a: 2, e: "Пастка: малюнок, але не дизайн. Ментальна карта — схема на дошці Miro." }
+  ]
+});
+
+/* ---- Конвеєр ---- */
+var STEPS = [
+  ["Брейнсторм на дошці Miro: стікери з ідеями кампанії", "Спершу — якомога більше ідей, без критики."],
+  ["Попросити ШІ згрупувати стікери й обрати 2–3 напрями", "Групування показує, які ідеї повторюються, а рішення ухвалює команда."],
+  ["Скласти в Notion план, задачі й відповідальних", "Обраний напрям перетворюється на план із дедлайнами."],
+  ["Написати з ШІ чернетку тексту й перевірити факти та цифри", "Статистику про пластик звіряємо з надійними джерелами (урок 9)."],
+  ["Зробити в Canva постер і слайди за перевіреним текстом", "Дизайн — після тексту: інакше доведеться переробляти макет."],
+  ["Додати озвучення або музику з дозволеної бібліотеки", "Аудіо доповнює готовий візуал (урок 15)."],
+  ["Позначити використання ШІ й опублікувати", "Наприкінці — чесне зазначення, де допомагав ШІ."]
+];
+var chainScore = Lesson.register(STEPS.length);
+var next, missed, shuffled;
+function shuffle(a){ var r = a.slice(); for (var i = r.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
+function initChain(){ next = 0; missed = false; shuffled = shuffle(STEPS.map(function(s, k){ return k; })); renderChain(); }
+function renderChain(){
+  document.getElementById("chain").innerHTML = shuffled.map(function(k){
+    var done = k < next;
+    return '<button type="button" data-k="' + k + '" class="' + (done ? "done" : "") + '"' + (done ? " disabled" : "") + ">" + (done ? '<span class="n">' + (k + 1) + "</span>" : "") + Lesson.esc(STEPS[k][0]) + "</button>";
+  }).join("");
+}
+document.getElementById("chain").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-k]"); if (!b || b.disabled) return;
+  var k = Number(b.dataset.k), fb = document.getElementById("chain-fb");
+  if (k === next){
+    if (!missed) Lesson.addScore(chainScore);
+    fb.className = "fb show ok"; fb.innerHTML = "<b>Крок " + (k + 1) + ".</b> " + Lesson.esc(STEPS[k][1]);
+    next++; missed = false; renderChain();
+    if (next === STEPS.length) fb.innerHTML += " <b>Кампанію запущено!</b>";
+  } else {
+    missed = true;
+    b.classList.remove("miss"); void b.offsetWidth; b.classList.add("miss");
+    fb.className = "fb show no"; fb.textContent = "Ще зарано: спершу потрібен крок " + (next + 1) + ". Подумай, що має бути готове раніше.";
+  }
+});
+document.getElementById("chain-reset").addEventListener("click", function(){ Lesson.setScore(chainScore, 0); document.getElementById("chain-fb").className = "fb"; initChain(); });
+initChain();
+
+/* ---- Підсумковий тест ---- */
+Lesson.quiz("#quiz", [
+  { q: "Що з цього — приклад вузького (слабкого) ШІ?", o: ["Програма, що розпізнає обличчя на фото", "Машина, яка мислить як людина в будь-якій сфері", "Будь-який комп'ютер"], a: 0, e: "Сучасні системи ШІ розв'язують окремі задачі — це вузький ШІ." },
+  { q: "Що не варто вводити в чат-бот?", o: ["Тему реферату", "Свій номер телефону, адресу й паролі", "Питання про фотосинтез"], a: 1, e: "Персональні дані можуть зберігатися й використовуватися сервісом." },
+  { q: "Яка структура промпту з уроку 3?", o: ["Контекст — завдання — формат", "Привітання — питання — подяка", "Тема — колір — шрифт"], a: 0, e: "Контекст пояснює ситуацію, завдання — що зробити, формат — як має виглядати відповідь." },
+  { q: "Ти просиш ШІ пояснити тему для молодшого брата. Що найважливіше вказати?", o: ["Аудиторію: вік і рівень знань", "Колір тексту", "Нічого, ШІ сам здогадається"], a: 0, e: "Адаптація до аудиторії починається з її опису в промпті." },
+  { q: "Машинний переклад слогану звучить дивно. Чому?", o: ["Переклад завжди ідеальний", "Ідіоми й культурний контекст потребують адаптації, а не дослівного перекладу", "ШІ не знає мов"], a: 1, e: "Культурна адаптація — окрема робота людини (урок 5)." },
+  { q: "Дві моделі дали різні відповіді на однаковий запит. Що робити?", o: ["Обрати довшу", "Порівняти й перевірити за надійним джерелом", "Обрати ту, що відповіла першою"], a: 1, e: "Моделі мають різні сильні сторони й обидві можуть помилятися." },
+  { q: "ШІ розв'язав задачу з математики. Що робиш?", o: ["Переписую відповідь", "Перевіряю кожен крок або підставляю відповідь в умову", "Прошу розв'язати ще раз і беру другу відповідь"], a: 1, e: "Мовні моделі можуть помилятися в обчисленнях, тож перевірка обов'язкова." },
+  { q: "ШІ послався на статтю, якої ти не можеш знайти. Що це може бути?", o: ["Секретна стаття", "Вигадане джерело — «галюцинація» моделі", "Помилка інтернету"], a: 1, e: "Моделі можуть вигадувати правдоподібні посилання. Перевіряй першоджерело." },
+  { q: "Ти створюєш резюме з ШІ. Що лишається твоєю відповідальністю?", o: ["Правдивість кожного факту про себе", "Лише вибір шрифту", "Нічого"], a: 0, e: "ШІ допомагає з формулюваннями, але не може знати й гарантувати факти про тебе." },
+  { q: "Який заголовок слайда кращий?", o: ["Результати", "Більшість учнів обирає перерви на свіжому повітрі", "РЕЗУЛЬТАТИ ОПИТУВАННЯ!!!"], a: 1, e: "Заголовок-висновок передає головну думку слайда (урок 11)." },
+  { q: "ШІ порадив тобі режим дня з 5 годинами сну. Що робиш?", o: ["Виконую — ШІ знає краще", "Критично оцінюю, звіряю з рекомендаціями лікарів", "Скорочую сон ще більше"], a: 1, e: "Порада щодо здоров'я потребує перевірки й здорового глузду (урок 12)." },
+  { q: "Що краще допоможе отримати потрібне зображення?", o: ["«Красива картинка»", "Об'єкт, дія, місце, стиль, освітлення й композиція", "Лише стиль"], a: 1, e: "Конкретні елементи промпту для зображень (урок 13)." },
+  { q: "Що таке image-to-video?", o: ["Відео, створене з тексту", "Відео, в якому оживає задане зображення", "Скриншот відео"], a: 1, e: "Вихідна точка — зображення, промпт описує рух (урок 14)." },
+  { q: "Як збільшити висоту синтезованого звуку на октаву?", o: ["Подвоїти частоту", "Подвоїти гучність", "Зменшити тривалість"], a: 0, e: "Висота залежить від частоти: подвоєння — октава вгору (урок 15)." },
+  { q: "Де природніше згрупувати 40 стікерів з ідеями команди?", o: ["У Miro", "У Canva", "У калькуляторі"], a: 0, e: "Спільна дошка зі стікерами — Miro (урок 16)." }
+]);
+
+/* ---- Оцінка й звіт ---- */
+function grade12(s, m){ return m > 0 ? Math.max(1, Math.round(Math.max(0, Math.min(s, m)) / m * 12)) : 1; }
+function level(g){ return g >= 10 ? "високий" : g >= 7 ? "достатній" : g >= 4 ? "середній" : "початковий"; }
+function renderGrade(){
+  var s = Number(document.querySelector("[data-score]").textContent), m = Number(document.querySelector("[data-max]").textContent), g = grade12(s, m);
+  document.getElementById("grade12").textContent = g;
+  document.getElementById("grade-level").textContent = "Рівень: " + level(g) + ". Остаточну оцінку виставляє вчитель.";
+  document.getElementById("rep-out").textContent = "ШІ і суспільство · Підсумок І семестру\n" + (document.getElementById("rep-name").value.trim() || "Учень/учениця: —") +
+    "\nБали інтерактиву: " + s + " / " + m + "\nОрієнтовна оцінка: " + g + " (" + level(g) + ")";
+}
+new MutationObserver(renderGrade).observe(document.querySelector(".score [data-score]"), { childList: true, characterData: true, subtree: true });
+document.getElementById("rep-name").addEventListener("input", renderGrade);
+document.getElementById("rep-copy").addEventListener("click", function(){
+  renderGrade();
+  var text = document.getElementById("rep-out").textContent, fb = document.getElementById("rep-fb");
+  if (!navigator.clipboard){ fb.className = "fb show no"; fb.textContent = "Копіювання недоступне. Виділи текст і скопіюй вручну."; return; }
+  navigator.clipboard.writeText(text).then(function(){ fb.className = "fb show ok"; fb.textContent = "Звіт скопійовано. Надішли його вчителю."; },
+    function(){ fb.className = "fb show no"; fb.textContent = "Браузер не дозволив копіювати. Виділи текст вручну."; });
+});
+renderGrade();
+})();
+</script>
+</body>
+</html>

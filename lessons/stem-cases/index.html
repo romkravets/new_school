@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бібліотека кейсів STEM-проєктів</title>
+<meta name="description" content="Реальні проєкти школярів, українські стартапи й «єдинороги», пітч-деки, краудфандинг, шаблони бізнес-планів і конкурси — з посиланнями.">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+/* Ідея: бібліотека-картотека — полиці за типами кейсів, а кольорові закладки-теми підсвічують, що саме вчить кожен кейс */
+:root{--accent:var(--yellow)}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.filters button{border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.shelf{margin-top:18px}
+.shelf > h2{display:flex;gap:8px;align-items:center}
+.cases{display:grid;gap:12px}
+@media(min-width:760px){.cases{grid-template-columns:1fr 1fr}}
+.case{border:2px solid var(--ink);border-radius:16px;padding:14px 16px;background:var(--card);box-shadow:5px 5px 0 var(--line);display:flex;flex-direction:column}
+.case h3{margin:0}
+.case .meta{font-size:13px;color:var(--muted);font-weight:700;margin:2px 0 8px}
+.case p{margin:0 0 8px;font-size:15px}
+.case .lesson{border-left:4px solid var(--accent);padding:4px 10px;background:rgba(250,239,85,.15);border-radius:0 8px 8px 0;font-size:15px}
+.case .tags{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.case .tags span{font-size:12px;font-weight:800;border-radius:999px;padding:1px 8px;background:var(--bg);border:1px solid var(--line)}
+.case .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.case .links a{font-size:14px;font-weight:700;border:1.5px solid var(--blue);border-radius:999px;padding:3px 10px;text-decoration:none}
+.case .links a:hover{background:var(--blue);color:#fff}
+.case .warn{font-size:12px;color:var(--muted)}
+.count{font-size:14px;color:var(--muted);font-weight:700}
+.out{white-space:pre-wrap;border:2px dashed var(--line);border-radius:12px;padding:10px 12px;min-height:3em;margin-top:10px}
+.toc{display:flex;flex-wrap:wrap;gap:8px}
+.toc a{font-weight:700;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html#stem">← До курсу «STEM-проєкт»</a>
+  <header class="hero">
+    <small>Матеріали курсу · STEM-проєкт: від ідеї до втілення · 10 клас</small>
+    <h1>Бібліотека кейсів</h1>
+    <p>Справжні проєкти школярів, українські стартапи й «єдинороги», пітч-деки, з якими просили гроші, краудфандингові кампанії, шаблони бізнес-планів і конкурси. Обери тему курсу, щоб побачити, де її найкраще видно.</p>
+  </header>
+
+  <div class="card">
+    <h2 style="font-size:18px">Що шукаєш?</h2>
+    <div class="filters" id="filters" role="group" aria-label="Фільтр за темою курсу"></div>
+    <div class="toc" id="toc"></div>
+    <p class="count" id="count" aria-live="polite"></p>
+  </div>
+
+  <div id="shelves"></div>
+
+  <section class="card" id="worksheet" style="margin-top:18px">
+    <h2>Розбери кейс</h2>
+    <p class="lead">Обери кейс і дай відповіді за схемою нашого курсу. Аркуш можна скопіювати й здати вчителю. Відповіді зберігаються лише в цьому браузері.</p>
+    <label class="f" for="ws-case">Кейс</label>
+    <select id="ws-case"></select>
+    <div class="grid g2" style="margin-top:10px" id="ws-fields"></div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="ws-build" type="button">Зібрати аркуш</button><button class="btn ghost" id="ws-copy" type="button">Копіювати</button></div>
+    <div class="out" id="ws-out" aria-live="polite"></div>
+    <div class="fb" id="ws-fb" aria-live="polite"></div>
+  </section>
+
+  <footer>Посилання перевірено 1 грудня 2026 року. Сайти змінюються: якщо посилання не відкривається, повідом учителя. Посилання ведуть на зовнішні сайти.</footer>
+</div>
+<script src="../../data/stem-cases.js"></script>
+<script>
+(function(){
+"use strict";
+var TAGS = window.STEM_CASE_TAGS, SHELVES = window.STEM_CASES;
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+var active = "all";
+var requested = new URLSearchParams(window.location.search).get("tag");
+if (requested && TAGS[requested]) active = requested;
+
+function renderFilters(){
+  var btns = [["all", "Усі кейси"]].concat(Object.keys(TAGS).map(function(k){ return [k, TAGS[k]]; }));
+  document.getElementById("filters").innerHTML = btns.map(function(b){
+    return '<button type="button" data-tag="' + b[0] + '" aria-pressed="' + (b[0] === active) + '">' + esc(b[1]) + "</button>";
+  }).join("");
+}
+function caseCard(item){
+  return '<article class="case"><h3>' + esc(item.name) + '</h3><div class="meta">' + esc(item.meta) + "</div>" +
+    "<p>" + esc(item.what) + '</p><p class="lesson"><b>Чого вчить:</b> ' + esc(item.lesson) + "</p>" +
+    '<div class="tags">' + item.tags.map(function(t){ return "<span>" + esc(TAGS[t]) + "</span>"; }).join("") + "</div>" +
+    (item.login ? '<div class="warn">Частина матеріалу — після входу на сайт.</div>' : "") +
+    (item.browser ? '<div class="warn">Сайт може не показувати вміст без JavaScript — відкривай у звичайному браузері.</div>' : "") +
+    '<div class="links">' + item.links.map(function(l){ return '<a href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + " ↗</a>"; }).join("") + "</div></article>";
+}
+function renderShelves(){
+  var total = 0;
+  var html = SHELVES.map(function(sh){
+    var items = sh.items.filter(function(it){ return active === "all" || it.tags.indexOf(active) !== -1; });
+    total += items.length;
+    if (!items.length) return "";
+    return '<section class="shelf" id="shelf-' + sh.id + '"><h2><span aria-hidden="true">' + sh.icon + "</span>" + esc(sh.title) + "</h2>" +
+      '<p class="lead">' + esc(sh.lead) + '</p><div class="cases">' + items.map(caseCard).join("") + "</div></section>";
+  }).join("");
+  document.getElementById("shelves").innerHTML = html;
+  document.getElementById("toc").innerHTML = SHELVES.filter(function(sh){ return document.getElementById("shelf-" + sh.id); }).map(function(sh){
+    return '<a href="#shelf-' + sh.id + '">' + sh.icon + " " + esc(sh.title) + "</a>";
+  }).join("");
+  document.getElementById("count").textContent = "Кейсів: " + total + (active === "all" ? "" : " · тема «" + TAGS[active] + "»");
+}
+document.getElementById("filters").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-tag]"); if (!b) return;
+  active = b.dataset.tag; renderFilters(); renderShelves();
+  var url = new URL(window.location.href);
+  if (active === "all") url.searchParams.delete("tag"); else url.searchParams.set("tag", active);
+  window.history.replaceState(null, "", url.pathname + url.search);
+});
+renderFilters(); renderShelves();
+
+/* ---- Аркуш «Розбери кейс» ---- */
+var KEY = "stem-cases-worksheet-v1";
+var QUESTIONS = [
+  ["problem", "Яку проблему розв'язує проєкт і як доведено, що вона актуальна?"],
+  ["team", "Хто в команді й як розподілено ролі?"],
+  ["budget", "Звідки взяли ресурси й гроші? Що вдалося отримати безкоштовно?"],
+  ["risks", "Які ризики чи труднощі були і як із ними впоралися?"],
+  ["pitch", "Як проєкт презентували? Що з цього можна взяти для нашого захисту?"],
+  ["mine", "Що з цього кейсу я використаю у своєму проєкті?"]
+];
+var sel = document.getElementById("ws-case");
+sel.innerHTML = '<option value="">— обери кейс —</option>' + SHELVES.map(function(sh){
+  return '<optgroup label="' + esc(sh.title) + '">' + sh.items.map(function(it){ return "<option>" + esc(it.name) + "</option>"; }).join("") + "</optgroup>";
+}).join("");
+document.getElementById("ws-fields").innerHTML = QUESTIONS.map(function(q){
+  return '<div><label class="f" for="ws-' + q[0] + '">' + esc(q[1]) + '</label><textarea id="ws-' + q[0] + '" rows="3"></textarea></div>';
+}).join("");
+var fields = [sel].concat(QUESTIONS.map(function(q){ return document.getElementById("ws-" + q[0]); }));
+try { var saved = JSON.parse(localStorage.getItem(KEY) || "{}"); fields.forEach(function(f){ if (saved[f.id] != null) f.value = saved[f.id]; }); } catch (e) {}
+function save(){ var d = {}; fields.forEach(function(f){ d[f.id] = f.value; }); try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
+document.getElementById("worksheet").addEventListener("input", save);
+document.getElementById("worksheet").addEventListener("change", save);
+document.getElementById("ws-build").addEventListener("click", function(){
+  var empty = [], lines = ["РОЗБІР КЕЙСУ: " + (sel.value || "—")];
+  QUESTIONS.forEach(function(q){
+    var v = document.getElementById("ws-" + q[0]).value.trim();
+    if (!v) empty.push(q[1].split("?")[0].toLowerCase());
+    lines.push("", q[1], v || "—");
+  });
+  document.getElementById("ws-out").textContent = lines.join("\n");
+  var fb = document.getElementById("ws-fb");
+  if (!sel.value) empty.unshift("назва кейсу");
+  fb.className = "fb show " + (empty.length ? "no" : "ok");
+  fb.textContent = empty.length ? "Не заповнено: " + empty.length + " пункт(и). Якщо в джерелі немає відповіді, так і напиши: «у джерелі не сказано»." : "Аркуш готовий.";
+});
+document.getElementById("ws-copy").addEventListener("click", function(){
+  var text = document.getElementById("ws-out").textContent, fb = document.getElementById("ws-fb");
+  if (!text){ fb.className = "fb show no"; fb.textContent = "Спершу збери аркуш."; return; }
+  if (!navigator.clipboard){ fb.className = "fb show no"; fb.textContent = "Копіювання недоступне. Виділи текст і скопіюй вручну."; return; }
+  navigator.clipboard.writeText(text).then(function(){ fb.className = "fb show ok"; fb.textContent = "Аркуш скопійовано."; },
+    function(){ fb.className = "fb show no"; fb.textContent = "Браузер не дозволив копіювати. Виділи текст вручну."; });
+});
+})();
+</script>
+</body>
+</html>

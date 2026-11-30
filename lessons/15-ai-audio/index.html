@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Аудіо та музика з ШІ</title>
+<meta name="description" content="Звук як хвиля, синтез і розпізнавання мовлення, генерація музики, обробка аудіо та етика клонування голосу.">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+/* Ідея: шкільна звукова студія — звукорежисер чи звукорежисерка крутить ручки генератора, озвучує текст синтетичним голосом і вирішує, чий голос можна використати */
+:root{--accent:var(--orange)}
+.studio{border:2px solid var(--ink);border-radius:16px;padding:16px;background:var(--card);box-shadow:6px 6px 0 var(--line)}
+.scope{background:#0f1a12;border-radius:12px;padding:8px;margin:10px 0}
+.scope svg{display:block;width:100%;height:auto}
+.knob{display:grid;grid-template-columns:120px 1fr 90px;gap:10px;align-items:center;margin:6px 0}
+.knob label{font-weight:700}
+.knob output{font:800 17px ui-monospace,Menlo,Consolas,monospace;text-align:right}
+.knob input[type=range]{width:100%;accent-color:var(--orange)}
+.target{border-left:4px solid var(--orange);background:rgba(255,154,60,.12);padding:10px 12px;border-radius:0 10px 10px 0;margin:10px 0}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.steps span{border:2px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800}
+.steps span.done{background:var(--ok);border-color:var(--ok);color:#15171a}
+.steps span.now{border-color:var(--ink)}
+.out{background:#15171a;color:#f2f2f2;border-radius:14px;padding:14px;white-space:pre-wrap;min-height:60px}
+.note{font-size:14px;color:var(--muted)}
+.wave-legend{display:flex;gap:16px;font-size:13px;color:var(--muted)}
+.wave-legend i{display:inline-block;width:22px;height:3px;vertical-align:middle;margin-right:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html#ai">← До курсу ШІ</a>
+  <header class="hero">
+    <small>Заняття 15 · Штучний інтелект і суспільство · 10 клас</small>
+    <h1>Аудіо та музика з ШІ</h1>
+    <p>Ти — звукорежисер чи звукорежисерка шкільної студії. Розберися, з чого складається звук, озвуч текст синтетичним голосом і вирішуй, чий голос і яку музику можна використати.</p>
+    <div class="score" aria-live="polite">Бали: <span data-score>0</span> / <span data-max>0</span></div>
+  </header>
+  <nav class="tabs" aria-label="Розділи">
+    <button data-tab="theory">1. Звук і ШІ</button>
+    <button data-tab="lab" data-break="6">2. Генератор хвиль</button>
+    <button data-tab="tts">3. Синтез мовлення</button>
+    <button data-tab="tools">4. Який інструмент?</button>
+    <button data-tab="ethics">5. Чий це голос?</button>
+    <button data-tab="builder">6. Промпт для звуку</button>
+    <button data-tab="quiz-tab">7. Перевір себе</button>
+    <button data-tab="final">Підсумок</button>
+  </nav>
+
+  <section class="panel" id="theory">
+    <div class="card">
+      <h2>Звук — це хвиля</h2>
+      <p class="lead">Мікрофон перетворює коливання повітря на числа. Тому з аудіо можуть працювати і звичайні програми, і нейромережі.</p>
+      <div class="grid g3">
+        <div class="card"><h3>Частота → висота</h3><p>Скільки коливань за секунду, у герцах (Гц). Нота «ля» першої октави — 440 Гц. Удвічі більша частота — на октаву вище. Людина чує приблизно від 20 Гц до 20 000 Гц.</p></div>
+        <div class="card"><h3>Амплітуда → гучність</h3><p>Наскільки сильні коливання. Більша амплітуда — гучніший звук. Надто велика — спотворення, «хрипіння» запису.</p></div>
+        <div class="card"><h3>Цифровий запис</h3><p>Звук вимірюють тисячі разів за секунду: 44 100 разів (44,1 кГц) — стандарт музичних записів. WAV зберігає все, MP3 стискає з втратами.</p></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Чотири задачі ШІ з аудіо</h2>
+      <div class="grid g2">
+        <div><span class="chip" style="background:var(--yellow)">TTS · text-to-speech</span><p><b>Синтез мовлення.</b> Текст → голос. Озвучення презентацій, аудіокниг, підказок для людей із порушеннями зору.</p></div>
+        <div><span class="chip" style="background:var(--sky)">STT · speech-to-text</span><p><b>Розпізнавання мовлення.</b> Голос → текст. Субтитри, конспект інтерв'ю, голосове введення.</p></div>
+        <div><span class="chip" style="background:var(--pink)">text-to-music</span><p><b>Генерація музики.</b> Опис жанру, настрою й темпу → мелодія чи пісня.</p></div>
+        <div><span class="chip" style="background:var(--lime)">обробка</span><p><b>Обробка аудіо.</b> Шумоподавлення, розділення голосу й музики, вирівнювання гучності, обрізання.</p></div>
+      </div>
+      <div class="tip"><b>Голос — це персональні дані.</b> За кількома хвилинами запису ШІ може клонувати голос. Клонувати чи використовувати чужий голос можна лише зі згодою людини, а синтетичне аудіо треба позначати.</div>
+    </div>
+  </section>
+
+  <section class="panel" id="lab">
+    <div class="card">
+      <h2>Генератор хвиль</h2>
+      <p class="lead">Крути частоту й амплітуду, слухай і дивись на хвилю. Потім виконай три замовлення студії: суцільна лінія має збігтися з пунктирною.</p>
+      <div class="studio">
+        <div class="steps" id="lab-steps"></div>
+        <div class="target" id="lab-target"></div>
+        <div class="scope"><svg id="scope" viewBox="0 0 600 200" role="img" aria-label="Графік звукової хвилі"></svg></div>
+        <div class="wave-legend"><span><i style="background:#7dff9a"></i>твоя хвиля</span><span><i style="background:#ffb86b;height:0;border-top:3px dashed #ffb86b"></i>замовлення</span><span>Вікно: 10 мілісекунд</span></div>
+        <div class="knob"><label for="freq">Частота</label><input type="range" id="freq" min="110" max="880" step="110" value="220"><output id="freq-out" for="freq"></output></div>
+        <div class="knob"><label for="amp">Амплітуда</label><input type="range" id="amp" min="0.25" max="1" step="0.25" value="1"><output id="amp-out" for="amp"></output></div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn ghost" id="play" type="button">▶ Послухати</button>
+          <button class="btn" id="lab-check" type="button">Здати замовлення</button>
+          <button class="btn ghost" id="lab-reset" type="button">Почати знову</button>
+        </div>
+        <p class="note" id="audio-note"></p>
+        <div class="fb" id="lab-fb" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="tts">
+    <div class="card">
+      <h2>Синтез мовлення просто в браузері</h2>
+      <p class="lead">Браузер уміє читати текст синтетичним голосом. Напиши фразу для озвучення презентації й послухай, як змінюються темп і висота голосу.</p>
+      <label class="f" for="tts-text">Текст</label>
+      <textarea id="tts-text" rows="3">Привіт! Це наша презентація про шкільний сад. За хвилину ви дізнаєтеся, як датчик сам поливає рослини.</textarea>
+      <div class="grid g3" style="margin-top:10px">
+        <div><label class="f" for="tts-voice">Голос</label><select id="tts-voice"></select></div>
+        <div class="knob" style="grid-template-columns:1fr 50px"><label for="tts-rate" style="grid-column:1/-1">Темп</label><input type="range" id="tts-rate" min="0.5" max="1.5" step="0.1" value="1"><output id="tts-rate-out" for="tts-rate">1.0</output></div>
+        <div class="knob" style="grid-template-columns:1fr 50px"><label for="tts-pitch" style="grid-column:1/-1">Висота</label><input type="range" id="tts-pitch" min="0.5" max="1.5" step="0.1" value="1"><output id="tts-pitch-out" for="tts-pitch">1.0</output></div>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="tts-say" type="button">🔊 Озвучити</button><button class="btn ghost" id="tts-stop" type="button">■ Стоп</button></div>
+      <p class="note" id="tts-note"></p>
+      <div class="tip"><b>Спостерігай:</b> де синтетичний голос ставить неправильний наголос? Як звучать числа, абревіатури, англійські слова? Саме такі місця доводиться виправляти й у професійних сервісах: переписати число словами, додати кому для паузи, вказати наголос.</div>
+    </div>
+  </section>
+
+  <section class="panel" id="tools">
+    <div class="card">
+      <h2>Який інструмент потрібен?</h2>
+      <p class="lead">Для кожного завдання студії обери тип ШІ-інструмента.</p>
+      <div id="tools-sort"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="ethics">
+    <div class="card">
+      <h2>Чий це голос?</h2>
+      <p class="lead">Голос і музика мають власників. Оціни кожну ситуацію.</p>
+      <div id="ethics-sort"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="builder">
+    <div class="card">
+      <h2>Промпт для звуку</h2>
+      <p class="lead">Збери опис для генератора музики або для озвучення. Чим точніше описано призначення, тим менше спроб знадобиться.</p>
+      <div class="row" role="group" aria-label="Тип промпту" style="margin-bottom:10px">
+        <button class="btn" type="button" data-mode="music" aria-pressed="true">🎵 Музика</button>
+        <button class="btn ghost" type="button" data-mode="voice" aria-pressed="false">🗣 Озвучення</button>
+      </div>
+      <div class="grid g2" id="builder-fields"></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="build" type="button">Зібрати промпт</button><button class="btn ghost" id="copy" type="button">Копіювати</button></div>
+      <p class="out" id="builder-out" aria-live="polite"></p>
+      <div class="fb" id="builder-fb" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="quiz-tab">
+    <div class="card"><h2>Перевір себе</h2><div id="quiz"></div></div>
+  </section>
+
+  <section class="panel" id="final">
+    <div class="card final"><h2>Твій результат</h2><div class="big"><span data-score>0</span> / <span data-max>0</span></div><p class="lead" data-final-msg></p></div>
+    <div class="card"><h3>Рефлексія</h3><ul class="tight"><li>Що в озвученні твоєї презентації краще зробити власним голосом, а що можна доручити синтезу?</li><li>Як ти позначиш, що музику чи голос створено з ШІ?</li></ul></div>
+  </section>
+  <footer>Інтерактив · <a href="slides.html">Слайди</a> · <a href="teacher.html">План уроку для вчителя</a> · працює без реєстрації</footer>
+</div>
+<script src="../../assets/lesson.js"></script>
+<script>
+(function(){
+Lesson.messages.high = "Студія твоя: ти чуєш, з чого складається звук, і знаєш, чий голос можна використати.";
+Lesson.messages.low = "Повернися до частоти й амплітуди та правил щодо голосу, а тоді спробуй ще раз.";
+function esc(s){ return Lesson.esc(s); }
+
+/* ---- Генератор хвиль ---- */
+var TARGETS = [
+  { f: 440, a: 0.5, text: "Замовлення 1: нота «ля» першої октави (440 Гц) удвічі тихіша за максимум." },
+  { f: 880, a: 0.5, text: "Замовлення 2: та сама гучність, але на октаву вище, ніж у замовленні 1." },
+  { f: 220, a: 1, text: "Замовлення 3: на октаву нижче за 440 Гц і на повну гучність." }
+];
+var labScore = Lesson.register(TARGETS.length);
+var lab = { step: 0, done: [] };
+var freq = document.getElementById("freq"), amp = document.getElementById("amp");
+function wavePath(f, a){
+  var pts = [], W = 600, H = 200, ms = 10;
+  for (var x = 0; x <= W; x += 2){
+    var t = x / W * ms / 1000;
+    var y = H / 2 - a * (H / 2 - 12) * Math.sin(2 * Math.PI * f * t);
+    pts.push((x ? "L" : "M") + x + " " + y.toFixed(1));
+  }
+  return pts.join(" ");
+}
+function renderLab(){
+  var f = Number(freq.value), a = Number(amp.value);
+  document.getElementById("freq-out").textContent = f + " Гц";
+  document.getElementById("amp-out").textContent = Math.round(a * 100) + " %";
+  var t = TARGETS[lab.step];
+  var grid = "";
+  for (var g = 1; g < 10; g++) grid += '<line x1="' + g * 60 + '" y1="0" x2="' + g * 60 + '" y2="200" stroke="#1f3a26" stroke-width="1"/>';
+  document.getElementById("scope").innerHTML = grid + '<line x1="0" y1="100" x2="600" y2="100" stroke="#2f5a3a" stroke-width="1"/>' +
+    (t ? '<path d="' + wavePath(t.f, t.a) + '" fill="none" stroke="#ffb86b" stroke-width="3" stroke-dasharray="8 6"/>' : "") +
+    '<path d="' + wavePath(f, a) + '" fill="none" stroke="#7dff9a" stroke-width="3"/>';
+  document.getElementById("lab-target").textContent = t ? t.text : "Усі три замовлення виконано. Покрути ручки вільно: як звучить 110 Гц, а як 880 Гц?";
+  document.getElementById("lab-check").disabled = !t;
+  document.getElementById("lab-steps").innerHTML = TARGETS.map(function(x, k){
+    return '<span class="' + (lab.done[k] ? "done" : k === lab.step ? "now" : "") + '">' + (lab.done[k] ? "✓ " : "") + "Замовлення " + (k + 1) + "</span>";
+  }).join("");
+}
+freq.addEventListener("input", renderLab);
+amp.addEventListener("input", renderLab);
+document.getElementById("lab-check").addEventListener("click", function(){
+  var t = TARGETS[lab.step]; if (!t) return;
+  var f = Number(freq.value), a = Number(amp.value), fb = document.getElementById("lab-fb");
+  if (f === t.f && a === t.a){
+    lab.done[lab.step] = true; Lesson.addScore(labScore); lab.step++;
+    fb.className = "fb show ok";
+    fb.textContent = "Прийнято! " + (f === 880 ? "Удвічі більша частота — звук на октаву вищий: хвилі стоять удвічі щільніше." : f === 220 ? "Удвічі менша частота — на октаву нижче: хвилі вдвічі ширші." : "Висоту задає частота, гучність — амплітуда (висота «гірок» хвилі).");
+  } else {
+    var hint = [];
+    if (f !== t.f) hint.push(f < t.f ? "звук занизький — збільш частоту" : "звук зависокий — зменш частоту");
+    if (a !== t.a) hint.push(a < t.a ? "затихо — збільш амплітуду" : "загучно — зменш амплітуду");
+    fb.className = "fb show no"; fb.textContent = "Ще ні: " + hint.join("; ") + ".";
+  }
+  renderLab();
+});
+document.getElementById("lab-reset").addEventListener("click", function(){ lab = { step: 0, done: [] }; Lesson.setScore(labScore, 0); document.getElementById("lab-fb").className = "fb"; renderLab(); });
+var AC = window.AudioContext || window.webkitAudioContext, actx = null;
+if (!AC) document.getElementById("audio-note").textContent = "Цей браузер не відтворює згенерований звук, але графік хвилі працює.";
+document.getElementById("play").addEventListener("click", function(){
+  if (!AC) return;
+  try {
+    actx = actx || new AC();
+    var o = actx.createOscillator(), g = actx.createGain(), now = actx.currentTime;
+    o.frequency.value = Number(freq.value);
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(Number(amp.value) * 0.2, now + 0.03);
+    g.gain.linearRampToValueAtTime(0, now + 0.9);
+    o.connect(g); g.connect(actx.destination); o.start(now); o.stop(now + 0.95);
+  } catch (e) { document.getElementById("audio-note").textContent = "Не вдалося відтворити звук у цьому браузері."; }
+});
+renderLab();
+
+/* ---- Синтез мовлення ---- */
+var synth = window.speechSynthesis, voiceSel = document.getElementById("tts-voice"), ttsNote = document.getElementById("tts-note");
+function loadVoices(){
+  if (!synth) return;
+  var voices = synth.getVoices();
+  var uk = voices.filter(function(v){ return /^uk/i.test(v.lang); });
+  var list = uk.length ? uk : voices;
+  voiceSel.innerHTML = list.map(function(v){ return '<option value="' + esc(v.name) + '">' + esc(v.name + " (" + v.lang + ")") + "</option>"; }).join("") || "<option value=''>Голос за замовчуванням</option>";
+  ttsNote.textContent = voices.length && !uk.length ? "Українського голосу в цьому браузері немає, тому текст читатиме інший голос — з помилковою вимовою. Спробуй інший браузер або пристрій." : "";
+}
+if (!synth){ voiceSel.innerHTML = "<option>Недоступно</option>"; ttsNote.textContent = "Цей браузер не підтримує синтез мовлення. Спробуй Chrome, Edge або Safari."; }
+else { loadVoices(); if ("onvoiceschanged" in synth) synth.onvoiceschanged = loadVoices; }
+["rate", "pitch"].forEach(function(k){
+  var r = document.getElementById("tts-" + k);
+  r.addEventListener("input", function(){ document.getElementById("tts-" + k + "-out").textContent = Number(r.value).toFixed(1); });
+});
+document.getElementById("tts-say").addEventListener("click", function(){
+  if (!synth || !window.SpeechSynthesisUtterance) return;
+  synth.cancel();
+  var u = new SpeechSynthesisUtterance(document.getElementById("tts-text").value);
+  var v = synth.getVoices().find(function(x){ return x.name === voiceSel.value; });
+  if (v){ u.voice = v; u.lang = v.lang; } else u.lang = "uk-UA";
+  u.rate = Number(document.getElementById("tts-rate").value);
+  u.pitch = Number(document.getElementById("tts-pitch").value);
+  synth.speak(u);
+});
+document.getElementById("tts-stop").addEventListener("click", function(){ if (synth) synth.cancel(); });
+
+/* ---- Сортування ---- */
+Lesson.sort("#tools-sort", {
+  choices: ["Синтез мовлення", "Розпізнавання мовлення", "Генерація музики", "Обробка аудіо"],
+  items: [
+    { s: "Озвучити текст презентації спокійним голосом диктора.", a: 0, e: "Текст → голос: це TTS, синтез мовлення." },
+    { s: "Зробити субтитри до інтерв'ю з директоркою.", a: 1, e: "Голос → текст: розпізнавання мовлення. Потім субтитри обов'язково вичитують." },
+    { s: "Фонова мелодія на 30 секунд у спокійному стилі для проморолика.", a: 2, e: "Опис настрою й тривалості → музика: генератор музики." },
+    { s: "Прибрати гул вентилятора із запису подкасту.", a: 3, e: "Шумоподавлення — обробка наявного аудіо, нічого нового не генерується." },
+    { s: "Відокремити голос співачки від інструментів, щоб зробити караоке.", a: 3, e: "Розділення на доріжки (стеми) — обробка аудіо." },
+    { s: "Перетворити запис уроку на текст, щоб потім скласти конспект.", a: 1, e: "Спершу STT робить текст, а конспект із нього — вже задача текстового ШІ." },
+    { s: "Вирівняти гучність трьох записів, щоб у ролику не «стрибав» звук.", a: 3, e: "Нормалізація гучності — класична обробка аудіо." }
+  ]
+});
+Lesson.sort("#ethics-sort", {
+  choices: ["Можна", "Лише з дозволом", "Не можна"],
+  items: [
+    { s: "Озвучити свою презентацію власним клонованим голосом.", a: 0, e: "Це твій голос і твоя згода. Добре все одно зазначити, що озвучення синтетичне." },
+    { s: "Використати синтетичний голос із бібліотеки сервісу, дотримуючись його правил.", a: 0, e: "Голоси з бібліотеки створено для такого використання. Перевір правила сервісу й вікові обмеження." },
+    { s: "Клонувати голос однокласника для смішного відео, не питаючи його.", a: 2, e: "Голос — персональні дані. Без згоди це порушення приватності, навіть «для жарту»." },
+    { s: "Озвучити оголошення шкільного ярмарку голосом учительки.", a: 1, e: "Лише якщо вчителька погодилася на саме таке використання свого голосу." },
+    { s: "Згенерувати голосове повідомлення «від мами», щоб розіграти друга.", a: 2, e: "Пастка: це той самий прийом, яким користуються телефонні шахраї. Підробка голосу близької людини неприпустима." },
+    { s: "Поставити популярну пісню фоном у шкільне відео для YouTube.", a: 1, e: "Музика захищена авторським правом. Потрібна ліцензія або музика з бібліотеки з дозволеним використанням." },
+    { s: "Опублікувати «нову пісню» голосом відомого співака, згенеровану ШІ.", a: 2, e: "Це дипфейк голосу: вводить слухачів в оману й порушує права виконавця." }
+  ]
+});
+
+/* ---- Конструктор ---- */
+var MODES = {
+  music: { head: "Створи інструментальну музику.", fields: [
+    ["purpose", "Призначення", "Фон для 30-секундного ролика про шкільний сад"],
+    ["genre", "Жанр і стиль", "Легкий акустичний, гітара й піаніно"],
+    ["mood", "Настрій", "Спокійний, світлий, з наростанням наприкінці"],
+    ["tempo", "Темп і тривалість", "Близько 90 ударів за хвилину, 30 секунд"],
+    ["limits", "Обмеження", "Без вокалу; не наслідувати конкретних виконавців"]
+  ]},
+  voice: { head: "Озвуч текст синтетичним голосом.", fields: [
+    ["purpose", "Призначення", "Вступ до презентації для 7 класу"],
+    ["voice", "Голос", "Дружній, спокійний, середній темп"],
+    ["text", "Текст", "Привіт! Сьогодні ми покажемо, як працює автополив."],
+    ["pauses", "Паузи й наголоси", "Пауза після «Привіт!»; наголос: автопОлив"],
+    ["limits", "Обмеження", "Числа словами; не клонувати чужий голос"]
+  ]}
+};
+var mode = "music";
+function renderFields(){
+  document.getElementById("builder-fields").innerHTML = MODES[mode].fields.map(function(f){
+    return '<div><label class="f" for="b-' + f[0] + '">' + f[1] + '</label><textarea id="b-' + f[0] + '" rows="2" placeholder="' + esc(f[2]) + '"></textarea></div>';
+  }).join("");
+  document.querySelectorAll("[data-mode]").forEach(function(b){
+    var on = b.dataset.mode === mode;
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.className = on ? "btn" : "btn ghost";
+  });
+}
+document.querySelector('[aria-label="Тип промпту"]').addEventListener("click", function(e){
+  var b = e.target.closest("[data-mode]"); if (!b) return; mode = b.dataset.mode; renderFields();
+  document.getElementById("builder-out").textContent = "";
+});
+document.getElementById("build").addEventListener("click", function(){
+  var m = MODES[mode], empty = [];
+  var lines = [m.head].concat(m.fields.map(function(f){
+    var v = document.getElementById("b-" + f[0]).value.trim();
+    if (!v) empty.push(f[1].toLowerCase());
+    return v ? f[1] + ": " + v : null;
+  }).filter(Boolean));
+  lines.push("Результат я позначу як створений за допомогою ШІ.");
+  document.getElementById("builder-out").textContent = lines.join("\n");
+  var fb = document.getElementById("builder-fb");
+  fb.className = "fb show " + (empty.length ? "no" : "ok");
+  fb.textContent = empty.length ? "Варто дописати: " + empty.join(", ") + "." : "Промпт повний. Після генерації прослухай результат повністю, перш ніж додавати його до презентації.";
+});
+document.getElementById("copy").addEventListener("click", function(){
+  var text = document.getElementById("builder-out").textContent, fb = document.getElementById("builder-fb");
+  if (!text){ fb.className = "fb show no"; fb.textContent = "Спершу збери промпт."; return; }
+  if (!navigator.clipboard){ fb.className = "fb show no"; fb.textContent = "Копіювання недоступне. Виділи текст і скопіюй вручну."; return; }
+  navigator.clipboard.writeText(text).then(function(){ fb.className = "fb show ok"; fb.textContent = "Промпт скопійовано."; },
+    function(){ fb.className = "fb show no"; fb.textContent = "Браузер не дозволив копіювати. Виділи текст вручну."; });
+});
+renderFields();
+
+Lesson.quiz("#quiz", [
+  { q: "Що станеться зі звуком, якщо частоту збільшити вдвічі?", o: ["Він стане гучнішим", "Він стане на октаву вищим", "Нічого не зміниться"], a: 1, e: "Частота визначає висоту. Подвоєння частоти — октава вгору." },
+  { q: "Що таке TTS?", o: ["Перетворення тексту на голос", "Перетворення голосу на текст", "Стиснення аудіофайлу"], a: 0, e: "Text-to-speech — синтез мовлення." },
+  { q: "Синтетичний голос неправильно читає «2026 р.». Що допоможе?", o: ["Нічого, так буде завжди", "Записати число й скорочення словами", "Збільшити гучність"], a: 1, e: "Числа, скорочення й абревіатури TTS читає найгірше — їх пишуть словами." },
+  { q: "Чим WAV відрізняється від MP3?", o: ["WAV зберігає звук без стиснення, MP3 стискає з втратами", "MP3 завжди якісніший", "Це однакові формати"], a: 0, e: "Для редагування краще WAV, для публікації — компактний MP3." },
+  { q: "Тобі дзвонять голосом друга й терміново просять гроші. Що робити?", o: ["Одразу переказати", "Покласти слухавку й передзвонити другові на його номер", "Попросити говорити голосніше"], a: 1, e: "Голос можна підробити. Перевіряй через інший канал зв'язку." },
+  { q: "Як правильно використати згенеровану ШІ музику в шкільному ролику?", o: ["Видати за власну композицію", "Перевірити правила сервісу й зазначити, що музику створено з ШІ", "Вирізати з неї фрагмент відомої пісні"], a: 1, e: "Чесність і правила сервісу: що дозволено публікувати і як позначати ШІ-контент." }
+]);
+})();
+</script>
+</body>
+</html>

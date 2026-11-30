@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Слайди · Аудіо та музика з ШІ</title>
+<link rel="stylesheet" href="../../assets/slides.css">
+<style>
+:root{--accent:var(--orange)}
+.wave{background:#0f1a12;border-radius:18px;padding:16px}
+.wave svg{display:block;width:100%;height:auto}
+.wave-cap{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:20px}
+.pipe{display:flex;align-items:center;gap:14px;font-size:30px;font-weight:800;margin:20px 0}
+.pipe span{border:3px solid var(--ink);border-radius:16px;padding:14px 22px;background:var(--card);box-shadow:6px 6px 0 var(--line)}
+.pipe b{font-size:40px}
+</style>
+</head>
+<body data-lesson="index.html">
+<main class="deck">
+
+<section class="slide title">
+  <span class="kicker">Заняття 15 · Штучний інтелект і суспільство</span>
+  <h1>Аудіо та музика з ШІ</h1>
+  <p class="sub">Синтез мовлення, генерація музики, обробка аудіофайлів — і чий це голос</p>
+  <p class="meta">10 клас</p>
+</section>
+
+<section class="slide question">
+  <span class="kicker" style="background:var(--accent);color:#15171a">Питання на старт</span>
+  <h2>Тобі телефонують голосом друга й терміново просять переказати гроші.</h2>
+  <p class="big muted">Як переконатися, що це справді він?</p>
+</section>
+
+<section class="slide">
+  <span class="kicker">Фізика звуку</span>
+  <h2>Звук — це хвиля</h2>
+  <div class="wave"><svg viewBox="0 0 1400 260" aria-label="Дві звукові хвилі: низька й висока">
+    <path d="M0 130 C 87 10, 175 10, 262 130 S 437 250, 525 130 S 700 10, 787 130 S 962 250, 1050 130 S 1225 10, 1312 130" fill="none" stroke="#7dff9a" stroke-width="6"/>
+    <path d="M0 130 C 44 70, 87 70, 131 130 S 219 190, 262 130 S 350 70, 394 130 S 481 190, 525 130 S 612 70, 656 130 S 744 190, 787 130 S 875 70, 919 130 S 1006 190, 1050 130 S 1137 70, 1181 130 S 1269 190, 1312 130" fill="none" stroke="#ffb86b" stroke-width="5" stroke-dasharray="14 8"/>
+  </svg></div>
+  <div class="wave-cap">
+    <div class="box"><b>Частота → висота</b>Коливань за секунду, Гц. «Ля» — 440 Гц. Удвічі більше — на октаву вище. Людина чує ≈ 20–20 000 Гц.</div>
+    <div class="box"><b>Амплітуда → гучність</b>Висота «гірок». Пунктирна хвиля — вища (частіша) й тихіша (нижчі гірки).</div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker">Цифровий звук</span>
+  <h2>Як звук стає файлом</h2>
+  <div class="pipe"><span>🎤 Мікрофон</span><b>→</b><span>44 100 вимірювань щосекунди</span><b>→</b><span>💾 Файл</span></div>
+  <div class="cols c2">
+    <div class="box"><b>WAV</b>Без стиснення: великий файл, уся якість. Для запису й редагування.</div>
+    <div class="box"><b>MP3</b>Стиснення з втратами: прибирає те, що вухо майже не чує. Для публікації.</div>
+  </div>
+  <div class="tip">Нейромережа «чує» не повітря, а ці числа. Тому той самий підхід працює для голосу, музики й шуму.</div>
+</section>
+
+<section class="slide">
+  <span class="kicker">Що вміє ШІ</span>
+  <h2>Чотири задачі ШІ з аудіо</h2>
+  <div class="cols c2">
+    <div class="box"><span class="tag" style="background:var(--yellow)">TTS</span><b>Синтез мовлення</b>текст → голос: озвучення, аудіокниги, доступність</div>
+    <div class="box"><span class="tag" style="background:var(--sky)">STT</span><b>Розпізнавання мовлення</b>голос → текст: субтитри, конспекти, голосове введення</div>
+    <div class="box"><span class="tag" style="background:var(--pink)">text-to-music</span><b>Генерація музики</b>опис жанру, настрою й темпу → мелодія</div>
+    <div class="box"><span class="tag" style="background:var(--lime)">обробка</span><b>Обробка аудіо</b>шумоподавлення, розділення голосу й музики, гучність</div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker">Синтез мовлення</span>
+  <h2>Де синтетичний голос помиляється</h2>
+  <table>
+    <tr><th>Проблема</th><th>Приклад</th><th>Як виправити</th></tr>
+    <tr><td>Числа й дати</td><td>«2026 р.»</td><td>Написати словами: «дві тисячі двадцять шостого року»</td></tr>
+    <tr><td>Абревіатури</td><td>«ЗСУ», «ШІ»</td><td>Розкрити або написати, як читати</td></tr>
+    <tr><td>Наголоси</td><td>«автополив»</td><td>Позначити наголос: автопОлив</td></tr>
+    <tr><td>Паузи</td><td>суцільний текст</td><td>Короткі речення, коми й крапки</td></tr>
+  </table>
+  <p class="note">Перевірка: прослухай озвучення повністю, перш ніж додати до презентації.</p>
+</section>
+
+<section class="slide">
+  <span class="kicker">Промпт для музики</span>
+  <h2>Опиши музику, як режисер</h2>
+  <p class="formula" style="font-size:40px"><span class="tag" style="background:var(--sky)">Призначення</span> + <span class="tag" style="background:var(--yellow)">Жанр</span> + <span class="tag" style="background:var(--pink)">Настрій</span> + <span class="tag" style="background:var(--lime)">Темп і тривалість</span> + <span class="tag" style="background:var(--orange)">Обмеження</span></p>
+  <div class="box" style="font-size:28px">«Фон для 30-секундного ролика про шкільний сад. Легкий акустичний: гітара й піаніно. Спокійний, світлий настрій з наростанням наприкінці. Близько 90 ударів за хвилину. Без вокалу, не наслідувати конкретних виконавців».</div>
+</section>
+
+<section class="slide">
+  <span class="kicker">Етика</span>
+  <h2>Голос — це персональні дані</h2>
+  <div class="cols c3">
+    <div class="box accent"><span class="ic">✅</span><b>Можна</b>свій клонований голос; голоси з бібліотеки сервісу за його правилами</div>
+    <div class="box"><span class="ic">✋</span><b>Лише з дозволом</b>голос учительки чи друга; популярна пісня у відео — з ліцензією</div>
+    <div class="box dark"><span class="ic">⛔</span><b>Не можна</b>клонувати голос без згоди; «дзвінок від мами»; «нова пісня» голосом відомого співака</div>
+  </div>
+  <div class="tip">Підозрілий дзвінок «від близької людини»? Поклади слухавку й передзвони на її відомий номер.</div>
+</section>
+
+<section class="slide">
+  <div class="task">
+    <span class="kicker">Працюємо в інтерактиві</span>
+    <h2>Завдання на уроці</h2>
+    <ol class="big" style="font-size:34px">
+      <li>«Генератор хвиль» — виконай 3 замовлення студії</li>
+      <li>«Синтез мовлення» — озвуч фразу, знайди помилки вимови</li>
+      <li>«Який інструмент?» і «Чий це голос?»</li>
+      <li>«Промпт для звуку» — музика або озвучення</li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide question">
+  <span class="kicker" style="background:var(--accent);color:#15171a">Домашнє завдання</span>
+  <h2>Створити озвучення або музичний супровід до презентації</h2>
+  <p class="big muted">Перевір вимову й гучність, дотримуйся правил сервісу й познач, що звук створено з ШІ.</p>
+</section>
+
+</main>
+<script src="../../assets/slides.js"></script>
+</body>
+</html>

@@ -40,6 +40,22 @@ window.LESSONS = [
     tags: ["ШІ", "відео", "анімація"]
   },
   {
+    folder: "15-ai-audio",
+    program: "ai",
+    num: 15,
+    status: "ready",
+    teacher: true,
+    tags: ["ШІ", "аудіо", "синтез мовлення"]
+  },
+  {
+    folder: "16-ai-platforms-review",
+    program: "ai",
+    num: 16,
+    status: "ready",
+    teacher: true,
+    tags: ["ШІ", "Canva, Notion, Miro", "підсумковий тест"]
+  },
+  {
     folder: "11-boards-blink",
     program: "boards",
     num: 11,

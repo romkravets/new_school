@@ -269,3 +269,85 @@ describe("слайди уроків STEM 13–16", () => {
     expect(link.getAttribute("href")).toBe("slides.html");
   });
 });
+
+describe("бібліотека кейсів STEM", () => {
+  const window = new JSDOM("", { runScripts: "outside-only" }).window;
+  loadScript(window, "data/stem-cases.js");
+  const TAGS = window.STEM_CASE_TAGS, SHELVES = window.STEM_CASES;
+
+  it("кожен кейс має опис, теми з довідника й https-посилання", () => {
+    expect(SHELVES.length).toBeGreaterThanOrEqual(5);
+    const names = new Set();
+    for (const sh of SHELVES) {
+      expect(sh.items.length, sh.id).toBeGreaterThan(0);
+      for (const it of sh.items) {
+        expect(names.has(it.name), "дубль: " + it.name).toBe(false);
+        names.add(it.name);
+        for (const k of ["name", "meta", "what", "lesson"]) expect(String(it[k] || "").length, it.name + "." + k).toBeGreaterThan(3);
+        expect(it.tags.length, it.name).toBeGreaterThan(0);
+        for (const t of it.tags) expect(TAGS[t], it.name + ": " + t).toBeDefined();
+        expect(it.links.length, it.name).toBeGreaterThan(0);
+        for (const [label, url] of it.links) {
+          expect(label.length).toBeGreaterThan(1);
+          expect(url, it.name).toMatch(/^https:\/\/[^\s]+$/);
+        }
+      }
+    }
+  });
+
+  it("кожна тема курсу має щонайменше два кейси", () => {
+    for (const t of Object.keys(TAGS)) {
+      const n = SHELVES.flatMap(sh => sh.items).filter(it => it.tags.includes(t)).length;
+      expect(n, t).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it("сторінка фільтрує кейси за темою й збирає аркуш розбору", async () => {
+    const w = await loadPage("lessons/stem-cases/index.html");
+    const doc = w.document;
+    const all = doc.querySelectorAll("#shelves .case").length;
+    expect(all).toBe(SHELVES.reduce((s, sh) => s + sh.items.length, 0));
+    doc.querySelector('#filters button[data-tag="risks"]').click();
+    const risky = doc.querySelectorAll("#shelves .case").length;
+    expect(risky).toBeGreaterThan(0);
+    expect(risky).toBeLessThan(all);
+    expect(doc.querySelector("#count").textContent).toContain("Ризики");
+    for (const a of doc.querySelectorAll("#shelves .case .links a")) {
+      expect(a.getAttribute("target")).toBe("_blank");
+      expect(a.getAttribute("rel")).toContain("noopener");
+    }
+    const sel = doc.querySelector("#ws-case");
+    sel.value = sel.options[1].value;
+    doc.querySelector("#ws-problem").value = "Пластик в океані";
+    doc.querySelector("#ws-build").click();
+    expect(doc.querySelector("#ws-out").textContent).toContain("Пластик в океані");
+    expect(doc.querySelector("#ws-fb").textContent).toContain("Не заповнено");
+  });
+
+  it("сторінку курсу й уроки 13–16 пов'язано з бібліотекою", () => {
+    const pw = new JSDOM("", { runScripts: "outside-only" }).window;
+    loadScript(pw, "programs.js");
+    const stem = pw.PROGRAMS.find(p => p.id === "stem");
+    expect(stem.extras.map(e => e.href)).toContain("lessons/stem-cases/index.html");
+    for (const folder of Object.values(FOLDERS)) {
+      expect(fs.readFileSync(path.join(ROOT, "lessons", folder, "index.html"), "utf8")).toMatch(/href="\.\.\/stem-cases\/index\.html\?tag=\w+">Кейси</);
+    }
+  });
+});
+
+describe("головна сторінка курсу", () => {
+  it("показує блок «Матеріали курсу» для STEM і готові уроки ШІ 15–16", async () => {
+    const w = await loadPage("index.html");
+    const d = w.document;
+    w.location.hash = "#stem";
+    await new Promise(r => setTimeout(r, 20));
+    const extra = d.querySelector('section[aria-label="Матеріали курсу"] a');
+    expect(extra.getAttribute("href")).toBe("lessons/stem-cases/index.html");
+    expect([...d.querySelectorAll(".topic")].map(a => a.getAttribute("href"))).toContain("lessons/16-stem-semester-review/index.html");
+    w.location.hash = "#ai";
+    await new Promise(r => setTimeout(r, 20));
+    const hrefs = [...d.querySelectorAll(".topic")].map(a => a.getAttribute("href"));
+    expect(hrefs).toEqual(expect.arrayContaining(["lessons/15-ai-audio/index.html", "lessons/16-ai-platforms-review/index.html"]));
+    expect(d.querySelector('section[aria-label="Матеріали курсу"]')).toBeNull();
+  });
+});
