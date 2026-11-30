@@ -44,6 +44,9 @@ window.PROGRAMS = [
     grade: 10,
     groups: [],
     hours: { s1: 1, s2: 1 },
+    extras: [
+      { icon: "💡", title: "Бібліотека кейсів: стартапи, пітч-деки, шкільні проєкти", href: "lessons/stem-cases/index.html", text: "Реальні приклади з посиланнями на сайти, презентації й бізнес-плани", label: "Кейси" }
+    ],
     sources: [
       "steam/STEM_проєкт_І_семестр_Мрія.xlsx",
       "steam/STEM_проєкт_ІІ_семестр_Мрія.xlsx"

@@ -140,6 +140,15 @@ a.topic:hover{border-color:var(--ink)}
     return '<section class="taskbook-block" aria-label="Задачник"><h3>Задачник</h3>' +
       '<p class="empty">Задачі з автоперевіркою коду Python.</p><div class="topic-list">' + rows + '</div></section>';
   }
+  function renderExtras(program){
+    var rows = (program.extras || []).map(function(extra){
+      return '<a class="topic" href="' + esc(extra.href) + '">' +
+        '<span class="topic-num">' + esc(extra.icon || "★") + '</span><span><span class="topic-title">' + esc(extra.title) + '</span><br>' +
+        '<span class="status">' + esc(extra.text || "") + '</span></span>' +
+        '<span class="semester">' + esc(extra.label || "Матеріали") + '</span></a>';
+    }).join("");
+    return rows ? '<section class="taskbook-block" aria-label="Матеріали курсу"><h3>Матеріали курсу</h3><div class="topic-list">' + rows + '</div></section>' : "";
+  }
   function renderProgram(program){
     var topics = topicsByProgram[program.id] || [];
     var map = lessonMap();
@@ -162,6 +171,7 @@ a.topic:hover{border-color:var(--ink)}
         '<span class="semester">Перед курсом</span></a>'
       : "";
     var taskbookBlock = program.taskbook ? renderTaskbook() : "";
+    taskbookBlock += renderExtras(program);
     courseView.innerHTML =
       '<div class="course-heading"><a class="course-back" href="#">← До курсів</a>' +
       '<h2>' + esc(program.title) + '</h2><p>' + esc(program.level || "") + '</p>' +
