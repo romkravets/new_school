@@ -233,3 +233,39 @@ describe("реєстрація уроків 13–16 курсу «STEM-проєк
     });
   }
 });
+
+describe("слайди уроків STEM 13–16", () => {
+  for (const [n, folder] of Object.entries(FOLDERS)) {
+    it("урок " + n + ": колода з титулом і ДЗ, навігація клавішами, посилання з уроку й плану", async () => {
+      const window = await loadPage("lessons/" + folder + "/slides.html");
+      const doc = window.document;
+      const slides = [...doc.querySelectorAll(".deck > .slide")];
+      expect(slides.length).toBeGreaterThanOrEqual(10);
+      expect(slides[0].classList.contains("title")).toBe(true);
+      expect(slides[slides.length - 1].textContent).toContain("Домашнє завдання");
+      expect(doc.querySelectorAll(".slide.active").length).toBe(1);
+      expect(slides[0].classList.contains("active")).toBe(true);
+      const key = k => doc.dispatchEvent(new window.KeyboardEvent("keydown", { key: k, bubbles: true }));
+      key("ArrowRight");
+      expect(window.Slides.current()).toBe(1);
+      expect(doc.querySelector(".controls .count").textContent).toBe("2 / " + slides.length);
+      key("End");
+      expect(slides[slides.length - 1].classList.contains("active")).toBe(true);
+      key("ArrowRight");
+      expect(window.Slides.current()).toBe(slides.length - 1);
+      key("Home");
+      expect(window.Slides.current()).toBe(0);
+      expect(doc.querySelector('.controls a[href="index.html"]')).not.toBeNull();
+
+      const lesson = fs.readFileSync(path.join(ROOT, "lessons", folder, "index.html"), "utf8");
+      expect(lesson).toContain('<a href="slides.html">Слайди</a>');
+    });
+  }
+
+  it("картка вчителя показує кнопку «Слайди», коли в плані є slides", async () => {
+    const window = await loadPage("lessons/" + FOLDERS[13] + "/teacher.html");
+    const link = [...window.document.querySelectorAll(".teacher-actions a")].find(a => a.textContent === "Слайди");
+    expect(link).toBeDefined();
+    expect(link.getAttribute("href")).toBe("slides.html");
+  });
+});

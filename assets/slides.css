@@ -1,0 +1,75 @@
+/* Спільні стилі слайдів уроку: сцена 16:9, що масштабується під екран; друк — по слайду на сторінку.
+   Підключення:  <link rel="stylesheet" href="../../assets/slides.css"> і <script src="../../assets/slides.js"></script>
+   Розмітка:     <main class="deck"><section class="slide">…</section>…</main> */
+:root{
+  --bg:#f6f7f2; --card:#ffffff; --ink:#15171a; --muted:#5c6470; --line:#e2e5dc;
+  --accent:#c3f77a; --lime:#c3f77a; --yellow:#faef55; --blue:#2f6df6; --sky:#9ff6ff; --pink:#f27cf5; --orange:#ff9a3c;
+  --ok:#1f9d55; --okbg:#e6f7ec; --bad:#d6334a; --badbg:#fde8eb;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#2a2d33;color:var(--ink);font:28px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden}
+.deck{position:fixed;inset:0;display:grid;place-items:center}
+.slide{display:none;position:absolute;left:50%;top:50%;width:1600px;height:900px;margin:-450px 0 0 -800px;background:var(--bg);border-radius:18px;padding:70px 90px 60px;overflow:hidden;transform-origin:center center;flex-direction:column}
+.slide.active{display:flex}
+.slide h1{font-size:76px;line-height:1.05;margin:0 0 24px;text-transform:uppercase;font-weight:900;letter-spacing:-.01em}
+.slide h2{font-size:56px;line-height:1.1;margin:0 0 28px;font-weight:900}
+.slide h3{font-size:34px;margin:0 0 10px}
+.slide p{margin:0 0 18px}
+.slide ul{margin:0;padding-left:1.1em}
+.slide li{margin:0 0 12px}
+.slide .kicker{display:inline-block;align-self:flex-start;background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 20px;font-size:22px;font-weight:800;margin-bottom:22px}
+.slide .muted{color:var(--muted)}
+.slide .big{font-size:44px;font-weight:800;line-height:1.25}
+.slide .grow{flex:1}
+.slide .note{font-size:22px;color:var(--muted);margin-top:auto}
+
+/* Титул і запитання */
+.slide.title{background:var(--accent);justify-content:center}
+.slide.title h1{font-size:96px;max-width:1300px}
+.slide.title .sub{font-size:34px;max-width:1150px}
+.slide.title .meta{margin-top:40px;font-size:24px;font-weight:700;opacity:.75}
+.slide.question{background:var(--ink);color:var(--bg);justify-content:center}
+.slide.question h2{font-size:72px;max-width:1300px}
+.slide.question .muted{color:#a3abb7}
+
+/* Сітки й картки */
+.cols{display:grid;gap:26px}
+.cols.c2{grid-template-columns:1fr 1fr}
+.cols.c3{grid-template-columns:repeat(3,1fr)}
+.cols.c4{grid-template-columns:repeat(4,1fr)}
+.box{background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:24px 28px;box-shadow:8px 8px 0 var(--line);font-size:26px}
+.box b,.box h3{display:block;font-size:32px;margin-bottom:8px}
+.box .ic{font-size:48px;line-height:1;display:block;margin-bottom:10px}
+.box.accent{background:var(--accent)}
+.box.dark{background:var(--ink);color:var(--bg);box-shadow:8px 8px 0 #000}
+.tag{display:inline-block;border-radius:999px;padding:4px 16px;font-weight:800;font-size:22px;color:#15171a}
+.formula{font-size:54px;font-weight:900;text-align:center;margin:20px 0 30px}
+.formula .tag{font-size:40px;padding:8px 26px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.tip{border-left:8px solid var(--blue);background:rgba(47,109,246,.09);border-radius:0 16px 16px 0;padding:18px 24px;font-size:26px;margin-top:24px}
+.task{background:var(--yellow);border:3px solid var(--ink);border-radius:20px;padding:26px 32px;box-shadow:8px 8px 0 var(--ink)}
+.task .kicker{background:var(--ink)}
+.slide table{border-collapse:collapse;width:100%;font-size:26px}
+.slide th,.slide td{border-bottom:2px solid var(--line);padding:10px 14px;text-align:left}
+.slide th{font-size:22px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.slide td.num{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace}
+.slide tr.total td{border-top:4px solid var(--ink);border-bottom:0;font-weight:900}
+
+/* Панель керування */
+.controls{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;font:15px system-ui,sans-serif;color:#fff;opacity:.25;transition:opacity .2s;z-index:5}
+.controls:hover,.controls:focus-within{opacity:1}
+.controls button,.controls a{border:2px solid #fff;background:transparent;color:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.controls button:focus-visible,.controls a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.controls .count{min-width:70px;text-align:center;font-weight:800}
+.progress-line{position:fixed;left:0;top:0;height:5px;background:var(--accent);z-index:5;transition:width .2s}
+@media (prefers-reduced-motion: no-preference){.slide.active{animation:slideIn .25s ease-out}}
+@keyframes slideIn{from{opacity:.3}to{opacity:1}}
+
+@media print{
+  @page{size:1600px 900px;margin:0}
+  html,body{height:auto;overflow:visible;background:#fff}
+  .deck{position:static;display:block}
+  .slide{display:flex!important;position:relative;left:auto;top:auto;margin:0;transform:none!important;border-radius:0;page-break-after:always;break-after:page;animation:none!important}
+  .controls,.progress-line{display:none}
+}

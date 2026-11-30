@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Слайди · Ресурси й бюджет проєкту</title>
+<link rel="stylesheet" href="../../assets/slides.css">
+<style>
+:root{--accent:var(--yellow)}
+.c5{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}
+.c5 .box{font-size:23px;padding:20px}
+.c5 .box b{font-size:27px}
+.receipt{background:#fffdf3;border:3px dashed var(--ink);border-radius:8px;padding:26px 34px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:27px;max-width:900px}
+.receipt .ln{display:flex;justify-content:space-between;border-bottom:2px dotted #aaa;padding:4px 0}
+.receipt .ln.tot{border-top:4px solid var(--ink);border-bottom:0;font-weight:900;margin-top:8px;padding-top:10px}
+.calc{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:40px;line-height:1.7}
+.calc b{background:var(--accent);padding:0 10px;border-radius:8px}
+.yes li::marker{content:"✓  ";color:var(--ok);font-weight:900}
+.no li::marker{content:"✗  ";color:var(--bad);font-weight:900}
+</style>
+</head>
+<body data-lesson="index.html">
+<main class="deck">
+
+<section class="slide title">
+  <span class="kicker">Заняття 14 · STEM-проєкт</span>
+  <h1>Ресурси й бюджет проєкту</h1>
+  <p class="sub">Що потрібно, де взяти і скільки це коштує насправді</p>
+  <p class="meta">STEM-проєкт: від ідеї до втілення · 10 клас</p>
+</section>
+
+<section class="slide question">
+  <span class="kicker" style="background:var(--accent);color:#15171a">Питання на старт</span>
+  <h2>Школа дає 800 грн. Готова міні-теплиця коштує 650 грн.</h2>
+  <p class="big muted">Чи вистачить на датчик, помпу, живлення… і що можна отримати безкоштовно?</p>
+</section>
+
+<section class="slide">
+  <span class="kicker">Ресурси</span>
+  <h2>П'ять видів ресурсів</h2>
+  <div class="c5">
+    <div class="box"><span class="ic">🧰</span><b>Матеріальні</b>компоненти, інструменти, приміщення</div>
+    <div class="box"><span class="ic">👥</span><b>Людські</b>учасники, їхні вміння, наставники</div>
+    <div class="box"><span class="ic">⏳</span><b>Часові</b>тижні до дедлайну, години на задачі</div>
+    <div class="box"><span class="ic">📚</span><b>Інформаційні</b>статті, інструкції, відкриті дані</div>
+    <div class="box"><span class="ic">💰</span><b>Фінансові</b>шкільні кошти, грант, спонсор</div>
+  </div>
+  <div class="tip">Шкільним командам часто бракує не грошей, а <b>часу</b> або <b>людини з потрібним умінням</b>.</div>
+</section>
+
+<section class="slide">
+  <span class="kicker">Ресурси</span>
+  <h2>Який це ресурс?</h2>
+  <table>
+    <tr><th>Приклад</th><th>Вид</th></tr>
+    <tr><td>Консультація вчителя фізики</td><td>людський</td></tr>
+    <tr><td>3D-принтер у кабінеті інформатики</td><td>матеріальний</td></tr>
+    <tr><td>Дві перерви на тиждень для поливу</td><td>часовий</td></tr>
+    <tr><td>Відкриті дані метеостанції</td><td>інформаційний</td></tr>
+    <tr><td>Навичка паяння в однокласника</td><td>людський — не інструмент!</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <span class="kicker">Кошторис</span>
+  <h2>Кошторис — таблиця всіх витрат</h2>
+  <div class="receipt">
+    <div class="ln"><span>Датчик вологості × 1</span><span>95 грн</span></div>
+    <div class="ln"><span>Помпа 5 В і трубка × 1</span><span>160 грн</span></div>
+    <div class="ln"><span>Модуль реле × 1</span><span>55 грн</span></div>
+    <div class="ln"><span>Блок живлення 5 В × 1</span><span>150 грн</span></div>
+    <div class="ln"><span>Arduino UNO (школа)</span><span>0 грн</span></div>
+    <div class="ln"><span>Ємність — пляшка 5 л (повторно)</span><span>0 грн</span></div>
+    <div class="ln"><span>Разом</span><span>460 грн</span></div>
+    <div class="ln"><span>Резерв 10 %</span><span>46 грн</span></div>
+    <div class="ln tot"><span>БЮДЖЕТ</span><span>506 грн</span></div>
+  </div>
+  <p class="note">Позичене й безкоштовне теж записують — із ціною 0 і джерелом.</p>
+</section>
+
+<section class="slide">
+  <span class="kicker">Як рахувати</span>
+  <h2>Три формули скарбника</h2>
+  <div class="calc">
+    Сума рядка = <b>кількість × ціна</b><br>
+    Резерв = <b>разом × 10–15 %</b><br>
+    Бюджет = <b>разом + резерв</b>
+  </div>
+  <div class="tip">Приклад: компоненти 640 грн, резерв 15 % → 640 × 0,15 = 96 → бюджет <b>736 грн</b>.</div>
+</section>
+
+<section class="slide">
+  <span class="kicker">Резерв</span>
+  <h2>Навіщо резерв, якщо все пораховано?</h2>
+  <div class="cols c3">
+    <div class="box"><span class="ic">📦</span><b>Брак</b>Помпа не працює, а повернення займе тиждень</div>
+    <div class="box"><span class="ic">📈</span><b>Ціни</b>За місяць датчик подорожчав на 20 грн</div>
+    <div class="box"><span class="ic">🚚</span><b>Доставка</b>Про неї згадують, коли вже оформлюють замовлення</div>
+  </div>
+  <p class="big" style="margin-top:40px">Резерв — це страховка кошторису. Як запас часу — страховка графіка.</p>
+</section>
+
+<section class="slide">
+  <span class="kicker">Де взяти</span>
+  <h2>Джерела ресурсів</h2>
+  <div class="cols c3">
+    <div class="box"><span class="ic">🏫</span><b>Школа</b>обладнання наборів, кабінети, кошти на проєкти</div>
+    <div class="box"><span class="ic">🏆</span><b>Гранти й конкурси</b>громада, фонди, STEM-конкурси</div>
+    <div class="box"><span class="ic">🤝</span><b>Партнери</b>батьки, місцевий бізнес, ЗВО</div>
+    <div class="box"><span class="ic">♻️</span><b>Повторне використання</b>пляшки, ящики, рейки</div>
+    <div class="box"><span class="ic">🔁</span><b>Позичити</b>інструмент, обладнання іншої команди</div>
+    <div class="box"><span class="ic">🙋</span><b>Власний внесок</b>час і вміння команди</div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker">Економія</span>
+  <h2>Чесна і шкідлива економія</h2>
+  <div class="cols c2">
+    <div class="box"><b>✓ Чесна</b><ul class="yes"><li>позичити плату в школі</li><li>пляшка замість нової ємності</li><li>каркас із рейок замість готової теплиці</li><li>порівняти ціни у двох магазинах</li></ul></div>
+    <div class="box"><b>✗ Шкідлива</b><ul class="no"><li>помпа прямо на пін — спалимо плату</li><li>батарейки замість блока — сядуть за кілька днів</li><li>прибрати помпу — зникне мета проєкту</li><li>без резерву «бо все пораховано»</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="task" style="background:var(--sky)">
+    <span class="kicker">Працюємо в інтерактиві</span>
+    <h2>Завдання на уроці</h2>
+    <ol class="big" style="font-size:34px">
+      <li>«Який це ресурс?» — 8 прикладів</li>
+      <li>«Кошторис теплиці» — вкластися у 800 грн разом із резервом</li>
+      <li>«Мій бюджет» — позиції, ціни й джерела свого проєкту</li>
+      <li>«Перевір себе» — задачі на суму й резерв</li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide question">
+  <span class="kicker" style="background:var(--accent);color:#15171a">Домашнє завдання</span>
+  <h2>Розрахувати орієнтовний бюджет свого проєкту</h2>
+  <p class="big muted">Кожна позиція: кількість × ціна і джерело. Ціни — щонайменше з двох магазинів. Резерв 10–15 %.</p>
+</section>
+
+</main>
+<script src="../../assets/slides.js"></script>
+</body>
+</html>

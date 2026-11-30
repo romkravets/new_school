@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Слайди · Розподіл обов'язків і графік проєкту</title>
+<link rel="stylesheet" href="../../assets/slides.css">
+<style>
+:root{--accent:var(--sky)}
+.gantt{display:grid;grid-template-columns:420px repeat(8,1fr);gap:5px;font-size:20px;align-items:stretch}
+.gantt .h{text-align:center;font-weight:800;color:var(--muted)}
+.gantt .n{padding:4px 12px;line-height:1.25;background:var(--card);border:2px solid var(--line);border-radius:10px;font-weight:700}
+.gantt .n small{display:block;font-weight:400;color:var(--muted);font-size:16px}
+.gantt .e{background:var(--line);opacity:.5;border-radius:8px}
+.gantt .b{background:var(--accent);border:3px solid var(--ink);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px}
+.gantt .b.crit{background:var(--orange)}
+.gantt .dl{border-right:6px solid var(--bad)}
+.ms{font-size:30px}
+</style>
+</head>
+<body data-lesson="index.html">
+<main class="deck">
+
+<section class="slide title">
+  <span class="kicker">Заняття 15 · STEM-проєкт</span>
+  <h1>Розподіл обов'язків і графік проєкту</h1>
+  <p class="sub">Хто, що і коли: ролі в команді та графік Ганта</p>
+  <p class="meta">STEM-проєкт: від ідеї до втілення · 10 клас</p>
+</section>
+
+<section class="slide question">
+  <span class="kicker" style="background:var(--accent);color:#15171a">Питання на старт</span>
+  <h2>У плані написано: «За помпу відповідають усі».</h2>
+  <p class="big muted">Хто її купить? І коли?</p>
+</section>
+
+<section class="slide">
+  <span class="kicker">Ролі</span>
+  <h2>Роль — зона відповідальності, а не посада</h2>
+  <div class="cols c3">
+    <div class="box"><span class="ic">🧭</span><b>Координатор</b>графік, зустрічі, зв'язок з учителем</div>
+    <div class="box"><span class="ic">🔬</span><b>Дослідник</b>джерела, план експерименту, журнал</div>
+    <div class="box"><span class="ic">🛠</span><b>Інженер-конструктор</b>каркас, схема, механіка</div>
+    <div class="box"><span class="ic">💻</span><b>Програміст</b>код, датчики, тестування</div>
+    <div class="box"><span class="ic">📊</span><b>Аналітик</b>обробка даних, графіки, висновки</div>
+    <div class="box"><span class="ic">🎤</span><b>Комунікатор</b>презентація, дописи, аудиторія</div>
+  </div>
+  <p class="note">У команді з 3–4 осіб хтось матиме дві ролі — це нормально.</p>
+</section>
+
+<section class="slide">
+  <span class="kicker">Головне правило</span>
+  <h2>Одна задача — один відповідальний</h2>
+  <div class="cols c2">
+    <div class="box"><b>✗ Так не працює</b>«Помпа — усі»<br>«Презентація — команда»<br><span class="muted">Кожен думає, що зробить інший.</span></div>
+    <div class="box accent"><b>✓ Так працює</b>«Помпа — Максим, до п'ятниці»<br>«Презентація — Оля, дублер Іра»<br><span class="muted">Допомагати можуть усі, відповідає один.</span></div>
+  </div>
+  <div class="tip"><b>Дублер</b> для ключових ролей: якщо хтось захворів, проєкт не зупиняється.</div>
+</section>
+
+<section class="slide">
+  <span class="kicker">Як розподіляти</span>
+  <h2>За вміннями й бажанням навчитися</h2>
+  <div class="cols c3">
+    <div class="box"><span class="ic">💪</span><b>Сильні сторони</b>Хто що вже вміє? Згадайте самооцінку soft skills з уроку 3.</div>
+    <div class="box"><span class="ic">🌱</span><b>Зона росту</b>Хто що хоче спробувати? Поставте поруч наставника з команди.</div>
+    <div class="box"><span class="ic">⚖️</span><b>Рівне навантаження</b>Ніхто не тягне все сам, ніхто не лишається без задач.</div>
+  </div>
+  <div class="tip">«Дівчата малюють, хлопці паяють» — стереотип, а не розподіл ролей. Згадайте урок 4 про гендерний підхід у STEM.</div>
+</section>
+
+<section class="slide">
+  <span class="kicker">Графік Ганта</span>
+  <h2>Задачі — рядками, тижні — стовпцями</h2>
+  <div class="gantt">
+    <div></div><div class="h">Т1</div><div class="h">Т2</div><div class="h">Т3</div><div class="h">Т4</div><div class="h">Т5</div><div class="h">Т6</div><div class="h">Т7</div><div class="h dl">Т8</div>
+    <div class="n">Дослідити потреби рослини<small>Дослідник</small></div><div class="b" style="grid-column:span 2">2 тиж.</div><div class="e"></div><div class="e"></div><div class="e"></div><div class="e"></div><div class="e"></div><div class="e dl"></div>
+    <div class="n">Зібрати компоненти<small>Координатор</small></div><div class="b crit">1</div><div class="e"></div><div class="e"></div><div class="e"></div><div class="e"></div><div class="e"></div><div class="e"></div><div class="e dl"></div>
+    <div class="n">Каркас теплиці<small>Інженер-конструктор</small></div><div class="e"></div><div class="b crit" style="grid-column:span 2">2 тиж.</div><div class="e"></div><div class="e"></div><div class="e"></div><div class="e"></div><div class="e dl"></div>
+    <div class="n">Схема й скетч<small>Програміст</small></div><div class="e"></div><div class="b crit" style="grid-column:span 2">2 тиж.</div><div class="e"></div><div class="e"></div><div class="e"></div><div class="e"></div><div class="e dl"></div>
+    <div class="n">Тестування поливу ◆<small>Уся команда</small></div><div class="e"></div><div class="e"></div><div class="e"></div><div class="b crit">1</div><div class="e"></div><div class="e"></div><div class="e"></div><div class="e dl"></div>
+    <div class="n">Аналіз даних<small>Аналітик</small></div><div class="e"></div><div class="e"></div><div class="e"></div><div class="e"></div><div class="b crit">1</div><div class="e"></div><div class="e"></div><div class="e dl"></div>
+    <div class="n">Презентація ◆<small>Комунікатор</small></div><div class="e"></div><div class="e"></div><div class="e"></div><div class="e"></div><div class="e"></div><div class="b crit">1</div><div class="e"></div><div class="e dl"></div>
+  </div>
+  <p class="note">Помаранчеві смуги — критичний шлях. Червона межа — дедлайн. Тижні 7–8 — запас часу.</p>
+</section>
+
+<section class="slide">
+  <span class="kicker">Словник диспетчера</span>
+  <h2>Залежність, контрольна точка, запас</h2>
+  <div class="cols c3">
+    <div class="box"><span class="ic">🔗</span><b>Залежність</b>Задача чекає на іншу: тестувати можна лише зібране. Тест стартує <b>після</b> каркаса і скетча.</div>
+    <div class="box"><span class="ic ms">◆</span><b>Контрольна точка</b>Момент перевірки: «каркас готовий», «тиждень даних зібрано». Відставання видно рано.</div>
+    <div class="box"><span class="ic">🛟</span><b>Запас часу</b>1–2 тижні до дедлайну на випадок, якщо ризик із реєстру таки станеться.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker">Критичний шлях</span>
+  <h2>Найдовший ланцюжок залежних задач</h2>
+  <p class="big">компоненти (1) → каркас і скетч паралельно (2) → тестування (1) → аналіз (1) → презентація (1) = <b>6 тижнів</b></p>
+  <div class="cols c2" style="margin-top:30px">
+    <div class="box"><b>Затримка на критичному шляху</b>зсуває весь проєкт. Помпа приїхала на тиждень пізніше — презентація теж на тиждень пізніше.</div>
+    <div class="box"><b>Затримка поза ним</b>може «з'їсти» лише запас. Дослідження потреб рослини можна робити будь-коли до аналізу.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="kicker">Ритуал команди</span>
+  <h2>П'ятихвилинка щопонеділка</h2>
+  <div class="cols c3">
+    <div class="box accent"><span class="ic">✅</span><b>Що зробив чи зробила?</b></div>
+    <div class="box accent"><span class="ic">🎯</span><b>Що робитиму цього тижня?</b></div>
+    <div class="box accent"><span class="ic">🧱</span><b>Що заважає?</b></div>
+  </div>
+  <p class="big" style="margin-top:40px">Координатор звіряє відповіді з графіком і позначає контрольні точки.</p>
+</section>
+
+<section class="slide">
+  <div class="task" style="background:var(--yellow)">
+    <span class="kicker">Працюємо в інтерактиві</span>
+    <h2>Завдання на уроці</h2>
+    <ol class="big" style="font-size:34px">
+      <li>«Хто відповідає?» — задачі й ролі</li>
+      <li>«Здорова команда» — 7 ситуацій</li>
+      <li>«Табло тижнів» — 7 задач на 8 тижнів без конфліктів</li>
+      <li>«Мій таймлайн» — графік свого проєкту</li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide question">
+  <span class="kicker" style="background:var(--accent);color:#15171a">Домашнє завдання</span>
+  <h2>Скласти таймлайн свого проєкту</h2>
+  <p class="big muted">Кожна задача — один відповідальний, тижні початку й тривалість, контрольні точки й запас часу. Наступного уроку — захист за 3 хвилини.</p>
+</section>
+
+</main>
+<script src="../../assets/slides.js"></script>
+</body>
+</html>

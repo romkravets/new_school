@@ -79,6 +79,7 @@
         '<div class="teacher-actions">' +
           '<a class="btn" href="' + lessonUrl + '">Відкрити інтерактив</a>' +
           '<a class="btn ghost" href="' + lessonUrl + '?projector">Режим проєктора</a>' +
+          (plan.slides ? '<a class="btn ghost" href="' + esc(plan.slides) + '">Слайди</a>' : '') +
           '<button class="btn ghost no-print" type="button" data-print>Друкувати план</button>' +
         '</div>' +
       '</header>' +
