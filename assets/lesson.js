@@ -114,8 +114,7 @@ function quiz(root, Q){
     '<div class="progress"></div><p class="ctx" style="margin:8px 0 0"></p>' +
     '<div class="code" hidden></div><div><b class="q"></b></div><div class="opts"></div>' +
     '<div class="fb" aria-live="polite"></div>' +
-    '<div class="row" style="margin-top:12px"><button class="btn next" type="button" disabled>Далі</button>' +
-    '<button class="btn ghost restart" type="button">Почати знову</button></div>';
+    '<div class="row" style="margin-top:12px"><button class="btn next" type="button" disabled>Далі</button></div>';
   var qi = 0, answered = {};
   function render(){
     var q = Q[qi];
@@ -149,9 +148,6 @@ function quiz(root, Q){
   }
   $(".next", root).addEventListener("click", function(){
     if (qi < Q.length - 1){ qi++; render(); } else nextTab();
-  });
-  $(".restart", root).addEventListener("click", function(){
-    qi = 0; answered = {}; setScore(id, 0); render();
   });
   render();
 }

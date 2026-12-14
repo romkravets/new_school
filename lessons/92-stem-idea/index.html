@@ -9,21 +9,29 @@
 <style>
   :root{ --accent: var(--lime); }
   textarea{min-height:76px;resize:vertical}
+  textarea.short{min-height:56px}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
-  .chips button{border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;min-height:40px;padding:6px 14px;font-weight:700;font-size:14px;cursor:pointer}
+  .chips button{border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;min-height:40px;padding:6px 14px;font-weight:700;font-size:14px;cursor:pointer;text-align:left}
   .chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-  .field{margin-top:12px}
+  .chips.ideas button{border-radius:12px;width:100%;font-weight:400;line-height:1.35;padding:8px 14px}
+  .chips.ideas button b{display:block;font-weight:900}
+  .field{margin-top:14px}
+  .hint{font-size:14px;color:var(--muted);margin:2px 0 0}
   .preview{margin-top:12px;border-left:4px solid var(--ok);background:var(--okbg);padding:8px 12px;border-radius:0 10px 10px 0;min-height:1.5em}
-  .steam{display:grid;gap:8px;margin-top:8px}
-  .steam label{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px}
-  .steam input[type=checkbox]{width:20px;height:20px;margin-top:2px;flex:0 0 auto}
-  .steam .l{font-weight:900;width:22px;flex:0 0 auto}
-  .steam input[type=text]{margin-top:6px}
+  .letter{border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:8px}
+  .letter h3{margin:0;font-size:16px}
+  .letter h3 span{display:inline-block;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);text-align:center;line-height:26px;margin-right:6px;font-size:14px}
+  .letter.on{border-color:var(--ink)}
+  #task-list{margin:8px 0 0;padding-left:22px}
+  #task-list li{padding:3px 0}
+  .add{display:flex;gap:8px;margin-top:8px}
+  .add input{flex:1}
   .pcard{border:2px solid var(--ink);border-radius:var(--r);padding:16px;background:var(--card)}
   .pcard h3{font-size:20px;margin:0 0 2px}
   .pcard .sec{margin-top:10px}
   .pcard .sec b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
   .pcard ol{margin:4px 0 0;padding-left:20px}
+  .pcard.example{border-style:dashed;margin-top:12px}
   .empty{color:var(--bad);font-style:italic}
   .checks{list-style:none;padding:0;margin:8px 0 0}
   .checks li{padding:3px 0}
@@ -56,10 +64,13 @@
     <h2>Як працювати</h2>
     <ul class="tight">
       <li><b>Розминка:</b> розрізни мету, завдання і гіпотезу на прикладах.</li>
-      <li><b>Кроки 2–5:</b> заповни поля про свій проєкт. Можна працювати в парі чи трійці — тоді кожен надсилає ту саму картку від себе.</li>
-      <li><b>Картка:</b> перевір, чи все заповнено, і натисни «Надіслати вчителю».</li>
+      <li><b>Кроки 2–5:</b> обери сферу й готову ідею або впиши свою. Майже все заповнюється натисканням кнопок — текст лише відредагуй під себе.</li>
+      <li><b>Картка:</b> перевір чекліст і натисни «Надіслати вчителю».</li>
     </ul>
-    <div class="tip">Усе, що ти вписуєш, зберігається в телефоні, тож сторінку можна закривати й відкривати знову.</div>
+    <div class="tip"><b>Командою 2–3 учні — на одному телефоні.</b> Один читає й пропонує, другий натискає та пише. На кожному кроці міняйтеся. У кінці впишіть усіх учасників — результат зарахується кожному.</div>
+    <h3 style="margin-top:16px">Ось якою буде ваша картка</h3>
+    <p class="hint">Приклад іншої команди. Свою картку ви зберете за 4 кроки.</p>
+    <div class="pcard example" id="example"></div>
     <div class="row" style="margin-top:14px"><button class="btn" type="button" onclick="Lesson.goTo('warm')">Почати →</button></div>
   </div>
 </section>
@@ -81,15 +92,17 @@
   <div class="card">
     <h2>Крок 1. Проблема</h2>
     <p class="lead">Добрий проєкт починається з реальної проблеми, яку ти бачиш сам: у школі, вдома, у Кременці.</p>
-    <label class="f">Сфера (обери одну)</label>
-    <div class="chips" data-single="sphere">
-      <button type="button">Школа</button><button type="button">Громада й місто</button><button type="button">Екологія</button>
-      <button type="button">Енергія</button><button type="button">Здоров'я і спорт</button><button type="button">Безпека</button>
-      <button type="button">Сільське господарство</button><button type="button">Інше</button>
+    <label class="f">Сфера</label>
+    <div class="chips" id="sphere"></div>
+    <div id="ideas-box" hidden>
+      <label class="f" style="margin-top:12px;display:block">Готові ідеї — обери одну або впиши свою нижче</label>
+      <div class="chips ideas" id="ideas"></div>
     </div>
-    <div class="field"><label class="f" for="title">Робоча назва проєкту</label><input type="text" id="title" placeholder="Наприклад: Розумна теплиця"></div>
-    <div class="field"><label class="f" for="problem">Що саме не так? Кого це стосується?</label><textarea id="problem" placeholder="Наприклад: у шкільних кабінетах взимку то холодно, то задушливо, бо ніхто не знає, коли провітрювати."></textarea></div>
-    <div class="field"><label class="f" for="evidence">Звідки ти знаєш, що це справжня проблема?</label><textarea id="evidence" placeholder="Спостереження, факти, розмова з людьми: «Учні скаржаться на головний біль після 4-го уроку»."></textarea></div>
+    <div class="field"><label class="f" for="title">Назва проєкту</label><input type="text" id="title" placeholder="Наприклад: Розумна теплиця"></div>
+    <div class="field"><label class="f" for="problem">Що саме не так? Кого це стосується?</label><textarea id="problem" placeholder="Наприклад: у кабінетах взимку задушливо, бо ніхто не знає, коли провітрювати."></textarea>
+      <p class="hint">Додай деталь зі свого життя: яка школа, який кабінет, хто скаржиться.</p></div>
+    <div class="field"><label class="f">Звідки ти знаєш, що це справжня проблема? (можна кілька)</label>
+      <div class="chips" id="evidence"></div></div>
     <div class="row" style="margin-top:12px"><button class="btn" type="button" onclick="Lesson.nextTab()">Далі →</button></div>
   </div>
 </section>
@@ -97,21 +110,18 @@
 <section class="panel" id="s-goal">
   <div class="card">
     <h2>Крок 2. Мета</h2>
-    <p class="lead">Збери мету з трьох частин.</p>
-    <div class="field"><label class="f" for="g-what">Що створимо? (почни з «Створити», «Розробити», «Зібрати»…)</label><input type="text" id="g-what" placeholder="Створити датчик якості повітря для класу"></div>
-    <div class="field"><label class="f" for="g-why">Щоб… (яка користь, для кого)</label><input type="text" id="g-why" placeholder="щоб учні знали, коли провітрювати кабінет"></div>
-    <div class="field"><label class="f" for="g-when">До коли?</label><input type="text" id="g-when" placeholder="до кінця квітня"></div>
+    <p class="lead">Мета = що створимо + навіщо + до коли.</p>
+    <div class="field"><label class="f" for="g-what">Що створимо?</label><textarea class="short" id="g-what" rows="2" placeholder="Створити датчик якості повітря для класу"></textarea></div>
+    <div class="field"><label class="f" for="g-why">Щоб… (яка користь, для кого)</label><textarea class="short" id="g-why" rows="2" placeholder="учні знали, коли провітрювати кабінет"></textarea></div>
+    <div class="field"><label class="f">До коли?</label><div class="chips" id="when"></div></div>
     <div class="preview" id="goal-preview"></div>
   </div>
   <div class="card">
     <h2>Крок 3. Завдання</h2>
-    <p class="lead">Запиши 3–5 кроків до мети. Натисни дієслово, щоб почати з нього наступне завдання.</p>
-    <div class="chips" id="verbs">
-      <button type="button">Дослідити</button><button type="button">Опитати</button><button type="button">Порівняти</button>
-      <button type="button">Спроєктувати</button><button type="button">Зібрати</button><button type="button">Запрограмувати</button>
-      <button type="button">Протестувати</button><button type="button">Покращити</button><button type="button">Презентувати</button>
-    </div>
-    <div id="tasks"></div>
+    <p class="lead">Натискай кроки в тому порядку, в якому будете їх робити. Потрібно щонайменше 3. Повторне натискання прибирає крок.</p>
+    <div class="chips" id="bank"></div>
+    <div class="add"><input type="text" id="own-task" placeholder="Своє завдання: Опитати завгоспа…"><button class="btn ghost" type="button" id="add-task">Додати</button></div>
+    <ol id="task-list"></ol>
     <div class="row" style="margin-top:12px"><button class="btn" type="button" onclick="Lesson.nextTab()">Далі →</button></div>
   </div>
 </section>
@@ -119,11 +129,11 @@
 <section class="panel" id="s-hyp">
   <div class="card">
     <h2>Крок 4. Гіпотеза</h2>
-    <p class="lead">Гіпотеза — це припущення, яке ти перевіриш у проєкті. Вона може не підтвердитись — і це теж результат.</p>
-    <div class="field"><label class="f" for="h-if">Якщо…</label><input type="text" id="h-if" placeholder="у класі буде датчик CO₂ зі світловим сигналом"></div>
-    <div class="field"><label class="f" for="h-then">то…</label><input type="text" id="h-then" placeholder="кабінет провітрюватимуть вчасно і учні менше втомлюватимуться"></div>
-    <div class="field"><label class="f" for="h-because">тому що…</label><input type="text" id="h-because" placeholder="люди не відчувають, коли повітря стає задушливим, а датчик це вимірює"></div>
-    <div class="field"><label class="f" for="h-test">Як перевіримо?</label><input type="text" id="h-test" placeholder="тиждень без датчика і тиждень з ним: порівняємо показники й опитаємо учнів"></div>
+    <p class="lead">Гіпотеза — це припущення, яке ти перевіриш у проєкті. Вона може не підтвердитись — і це теж результат. Якщо обрав готову ідею, поля вже заповнені — перевір, чи згоден.</p>
+    <div class="field"><label class="f" for="h-if">Якщо…</label><textarea class="short" id="h-if" rows="2" placeholder="у класі буде датчик CO₂ зі світловим сигналом"></textarea></div>
+    <div class="field"><label class="f" for="h-then">то…</label><textarea class="short" id="h-then" rows="2" placeholder="кабінет провітрюватимуть вчасно"></textarea></div>
+    <div class="field"><label class="f" for="h-because">тому що…</label><textarea class="short" id="h-because" rows="2" placeholder="люди не відчувають, коли повітря стає задушливим"></textarea></div>
+    <div class="field"><label class="f">Як перевіримо? (можна кілька)</label><div class="chips" id="htest"></div></div>
     <div class="preview" id="hyp-preview"></div>
     <div class="row" style="margin-top:12px"><button class="btn" type="button" onclick="Lesson.nextTab()">Далі →</button></div>
   </div>
@@ -132,13 +142,14 @@
 <section class="panel" id="s-steam">
   <div class="card">
     <h2>Крок 5. Де тут STEM?</h2>
-    <p class="lead">Познач щонайменше дві складові і коротко напиши, що саме буде в проєкті.</p>
-    <div class="steam" id="steam"></div>
+    <p class="lead">Познач, що буде в проєкті. Потрібно щонайменше дві літери.</p>
+    <div id="steam"></div>
   </div>
   <div class="card">
     <h2>Ресурси</h2>
-    <div class="field"><label class="f" for="res">Що знадобиться? (матеріали, прилади, програми)</label><input type="text" id="res" placeholder="Arduino, датчик CO₂, світлодіоди, Google Таблиці"></div>
-    <div class="field"><label class="f" for="help">Хто може допомогти або стати замовником?</label><input type="text" id="help" placeholder="завгосп, учитель фізики, батьки-інженери"></div>
+    <label class="f">Що знадобиться?</label><div class="chips" id="res"></div>
+    <label class="f" style="margin-top:12px;display:block">Хто може допомогти?</label><div class="chips" id="help"></div>
+    <div class="field"><label class="f" for="other">Ще щось (необов'язково)</label><input type="text" id="other" placeholder="датчик CO₂ MH-Z19, дозвіл директора…"></div>
     <div class="row" style="margin-top:12px"><button class="btn" type="button" onclick="Lesson.nextTab()">До картки →</button></div>
   </div>
 </section>
@@ -174,124 +185,296 @@ Lesson.sort("#sort", {
   ]
 });
 
-/* ===== Збереження полів ===== */
-var KEY = "stemidea-";
-function sget(k){ try { return localStorage.getItem(KEY + k) || ""; } catch(e){ return ""; } }
-function sset(k, v){ try { localStorage.setItem(KEY + k, v); } catch(e){} }
+/* ===== Довідники =====
+   Ідея: t — назва, p — проблема, w — що створимо, y — щоб…, i/n/b — якщо / то / тому що. */
+var IDEAS = {
+  "Школа": [
+    {t:"Повітря в класі", p:"Взимку в кабінетах задушливо: вікна відкривають рідко, бо ніхто не знає, коли треба провітрити. Після 4-го уроку болить голова.",
+     w:"Створити датчик CO₂ зі світловим сигналом для кабінету", y:"учні й учителі знали, коли провітрювати",
+     i:"у класі буде датчик CO₂ зі світловим сигналом", n:"кабінет провітрюватимуть вчасно і рівень CO₂ знизиться", b:"люди не відчувають, коли повітря стає задушливим, а датчик це вимірює"},
+    {t:"Світлофор тиші", p:"У бібліотеці й коридорах на перервах дуже гучно, і учні не помічають, що кричать.",
+     w:"Зібрати шумомір, що світиться червоним, коли занадто гучно", y:"учні бачили рівень шуму й говорили тихіше",
+     i:"поруч буде шумомір зі світлофором", n:"середній рівень шуму знизиться", b:"видимий сигнал нагадує про шум краще, ніж зауваження"},
+    {t:"Цифрова дошка оголошень", p:"Учні пропускають шкільні новини й зміни в розкладі: паперові оголошення ніхто не читає.",
+     w:"Розробити цифрову дошку оголошень: екран біля входу й канал у месенджері", y:"учні вчасно дізнавалися про події й зміни в розкладі",
+     i:"оголошення з'являтимуться на екрані біля входу й у каналі", n:"більше учнів знатимуть про події вчасно", b:"екран і телефон учні бачать щодня, а паперову дошку — ні"}
+  ],
+  "Громада й місто": [
+    {t:"Карта без бар'єрів", p:"Людям на візках і батькам із колясками важко пересуватися центром міста: високі бордюри, сходи без пандусів.",
+     w:"Створити онлайн-карту доступності центру міста", y:"люди з візками й колясками могли спланувати маршрут",
+     i:"на карті будуть позначені пандуси й перешкоди", n:"людям буде легше спланувати маршрут, а громада побачить, що виправити першим", b:"зараз ці дані ніде не зібрані разом"},
+    {t:"Розклад автобусів за QR-кодом", p:"На зупинках не знають, коли прийде автобус, і довго чекають на холоді. Розклад важко знайти.",
+     w:"Розробити сайт-розклад міських автобусів із QR-кодами на зупинках", y:"мешканці знали, коли прийде автобус",
+     i:"розклад можна буде відкрити з телефона за QR-кодом на зупинці", n:"люди менше чекатимуть на зупинці", b:"зараз розклад є лише в небагатьох і його важко знайти"},
+    {t:"QR-маршрут історичним Кременцем", p:"Туристи й навіть місцеві мало знають історію будинків і пам'яток у центрі міста.",
+     w:"Створити QR-маршрут історичними місцями міста", y:"туристи й учні дізнавалися історію просто на місці",
+     i:"біля пам'яток будуть QR-коди з короткими історіями й старими фото", n:"більше людей читатимуть про історію міста", b:"інформацію зручно отримати на місці з телефона"}
+  ],
+  "Екологія": [
+    {t:"Чиста Іква", p:"Невідомо, чи чиста вода в річці Ікві та в криницях поблизу школи, а люди з них беруть воду.",
+     w:"Дослідити якість води в Ікві й криницях і створити карту результатів", y:"мешканці знали, де вода безпечна",
+     i:"регулярно вимірювати показники води в різних місцях", n:"ми знайдемо місця, де вода забруднена найбільше", b:"забруднення залежить від того, що поруч: дороги, ферми, стоки"},
+    {t:"Сортуємо в школі", p:"У школі все сміття викидають в один контейнер, хоча багато з нього — папір і пластик.",
+     w:"Створити систему сортування сміття в школі з підказками й щотижневою статистикою", y:"менше відходів потрапляло на звалище",
+     i:"біля баків будуть зрозумілі підказки й щотижнева статистика", n:"учні правильно сортуватимуть більше відходів", b:"люди сортують, коли знають як і бачать результат"},
+    {t:"Автополив для квітів", p:"Квіти в кабінетах засихають за канікули й довгі вихідні.",
+     w:"Зібрати автоматичний полив із датчиком вологості ґрунту", y:"рослини не засихали, а вода не витрачалась даремно",
+     i:"поливати рослини за сигналом датчика вологості", n:"рослини будуть здоровими, а води піде менше", b:"полив вмикатиметься лише тоді, коли ґрунт сухий"}
+  ],
+  "Енергія": [
+    {t:"Світло без господаря", p:"Світло часто горить у порожніх кабінетах, туалетах і коридорах.",
+     w:"Зібрати автоматичний вимикач світла з датчиком руху", y:"школа витрачала менше електроенергії",
+     i:"світло вмикатиметься лише тоді, коли в приміщенні є люди", n:"школа витрачатиме менше електроенергії на освітлення", b:"люди часто забувають вимкнути світло"},
+    {t:"Сонячна зарядка", p:"Під час відключень учням ніде зарядити телефони, а павербанків на всіх не вистачає.",
+     w:"Зібрати зарядну станцію від сонячної панелі", y:"учні могли заряджати телефони під час відключень",
+     i:"у школі буде зарядна станція від сонячної панелі", n:"за сонячний день вона зарядить щонайменше 10 телефонів", b:"панель дає енергію незалежно від мережі"},
+    {t:"Мисливці за енергоїдами", p:"Ніхто не знає, які прилади в школі витрачають найбільше електрики і скільки це коштує.",
+     w:"Провести енергоаудит школи й зробити мапу «енергоїдів»", y:"адміністрація знала, де можна заощадити",
+     i:"показати учням і вчителям, скільки витрачає кожен прилад", n:"вони частіше вимикатимуть непотрібні прилади", b:"люди економлять, коли бачать конкретні цифри"}
+  ],
+  "Здоров'я і спорт": [
+    {t:"Розминка на перерві", p:"Учні годинами сидять за партами й телефонами, до кінця дня втомлюються, болить спина.",
+     w:"Розробити сайт із 3-хвилинними розминками для перерв", y:"учні менше втомлювались",
+     i:"клас робитиме 3-хвилинну розминку на перерві", n:"учні менше скаржитимуться на втому до кінця дня", b:"рух покращує кровообіг і поставу"},
+    {t:"Електронний фотофініш", p:"На фізкультурі час бігу міряють секундоміром вручну, і результати неточні.",
+     w:"Зібрати електронний фотофініш на Arduino", y:"результати забігів були точними й чесними",
+     i:"час вимірюватимуть датчики на старті й фініші", n:"похибка буде меншою, ніж із ручним секундоміром", b:"датчик реагує швидше, ніж людина натискає кнопку"},
+    {t:"Челендж «Вода»", p:"Учні п'ють мало води за день, а дехто — лише солодкі напої.",
+     w:"Створити челендж і спільний трекер води для класу", y:"учні пили достатньо води",
+     i:"клас вестиме спільний трекер води з рейтингом", n:"учні питимуть більше води", b:"змагання й нагадування допомагають сформувати звичку"}
+  ],
+  "Безпека": [
+    {t:"Повітря в укритті", p:"У шкільному укритті під час тривог задушливо й волого, але виміряти це нічим.",
+     w:"Зібрати станцію для укриття: CO₂, температура, вологість", y:"адміністрація знала, коли провітрювати укриття",
+     i:"в укритті буде станція з показами CO₂ і вологості", n:"його провітрюватимуть вчасно, і там буде комфортніше", b:"без вимірів погіршення повітря помічають запізно"},
+    {t:"Безпечна дорога до школи", p:"Біля школи небезпечні переходи: машини їдуть швидко, молодші діти перебігають дорогу.",
+     w:"Дослідити небезпечні місця біля школи й створити карту безпечних маршрутів", y:"молодші учні ходили безпечними шляхами",
+     i:"молодші учні знатимуть безпечний маршрут", n:"менше дітей переходитимуть дорогу в небезпечних місцях", b:"діти обирають найкоротший шлях, коли не знають безпечного"},
+    {t:"Кіберквест для молодших", p:"Учні 5–7 класів не знають, як розпізнати фішинг і шахраїв у месенджерах.",
+     w:"Розробити онлайн-квест про кібербезпеку для 5–7 класів", y:"молодші учні не потрапляли в пастки шахраїв",
+     i:"учні 5–7 класів пройдуть квест", n:"вони краще розпізнаватимуть фішинг у тесті після квесту", b:"гра запам'ятовується краще, ніж лекція"}
+  ],
+  "Сільське господарство": [
+    {t:"Розумна теплиця", p:"Розсада в теплиці гине від перегріву вдень і холоду вночі.",
+     w:"Зібрати розумну теплицю з датчиком температури й автопровітрюванням", y:"розсада росла без втрат",
+     i:"теплиця сама відкриватиме кватирку при перегріві", n:"загине менше розсади", b:"температура змінюється швидше, ніж людина встигає зреагувати"},
+    {t:"Сигнал про заморозки", p:"Городники не знають, коли вночі буде заморозок, і втрачають урожай.",
+     w:"Зібрати метеостанцію із сигналом про заморозки", y:"городники вчасно накривали рослини",
+     i:"станція попереджатиме про падіння температури нижче +2 °C", n:"городники встигнуть захистити рослини", b:"заморозки бувають уночі, коли їх не помічають"},
+    {t:"Що потрібно ґрунту", p:"На шкільній ділянці погано ростуть рослини, і невідомо, чого бракує ґрунту.",
+     w:"Дослідити кислотність і вологість ґрунту на ділянці та скласти поради", y:"на ділянці краще росли рослини",
+     i:"підібрати рослини й добрива за результатами аналізу ґрунту", n:"урожай на ділянці буде більшим", b:"кожна рослина потребує певної кислотності й вологості"}
+  ],
+  "Інше": []
+};
+var EVIDENCE = ["Бачу це сам щодня","Скаржаться учні або вчителі","Опитали людей","Є виміри або цифри","Пишуть у новинах чи місцевих групах"];
+var WHEN = ["до кінця березня","до кінця квітня","до кінця травня"];
+var BANK = ["Дослідити, як цю проблему вже розв'язують","Опитати 20+ людей, кого це стосується","Виміряти, як є зараз (до проєкту)",
+  "Скласти список матеріалів і бюджет","Спроєктувати схему або макет","Зібрати прототип","Запрограмувати прототип",
+  "Протестувати прототип тиждень і записати результати","Порівняти результати «до» і «після»","Покращити прототип за відгуками",
+  "Презентувати проєкт на шкільному захисті"];
+var HTEST = ["Порівняємо показники «до» і «після»","Вимірюватимемо датчиком щодня","Опитаємо 20+ людей","Порівняємо з іншим класом чи місцем"];
+var STEAM = [
+  ["S","Наука","що досліджуємо",["вимірюємо температуру чи вологість","досліджуємо повітря чи воду","спостерігаємо за рослинами","опитування як дослідження"]],
+  ["T","Технології","чим користуємось",["Arduino","датчики","Google Таблиці","сайт або застосунок","3D-друк"]],
+  ["E","Інженерія","що збираємо",["макет або корпус","електрична схема","конструкція з дерева чи пластику"]],
+  ["A","Мистецтво","як це виглядає",["логотип і дизайн","постер або відео","зручний інтерфейс"]],
+  ["M","Математика","що рахуємо",["графіки й таблиці","бюджет і розрахунки","середні значення й відсотки"]]
+];
+var RES = ["Arduino і датчики","ноутбук","смартфон","3D-принтер","матеріали для макета","Google Таблиці або Форми","Canva"];
+var HELP = ["учитель інформатики","учитель фізики","учитель біології чи хімії","завгосп або адміністрація","батьки","місцева громада чи бізнес"];
+
+/* ===== Стан (зберігається в телефоні) ===== */
+var KEY = "stemidea2";
+var S = {};
+try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ S = {}; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+function arr(k){ return Array.isArray(S[k]) ? S[k] : (S[k] = []); }
 function $(id){ return document.getElementById(id); }
-var FIELDS = ["title","problem","evidence","g-what","g-why","g-when","h-if","h-then","h-because","h-test","res","help"];
-FIELDS.forEach(function(id){ var el = $(id); el.value = sget(id); el.addEventListener("input", function(){ sset(id, el.value); refresh(); }); });
+function esc(s){ return Lesson.esc(s); }
 
-/* Сфера: одна кнопка */
-var sphereBox = document.querySelector('[data-single="sphere"]');
-sphereBox.querySelectorAll("button").forEach(function(b){
-  b.setAttribute("aria-pressed", sget("sphere") === b.textContent ? "true" : "false");
-  b.addEventListener("click", function(){
-    sphereBox.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", "false"); });
-    b.setAttribute("aria-pressed", "true"); sset("sphere", b.textContent); refresh();
-  });
+/* Текстові поля: id → ключ стану */
+var TEXT = {"title":"title","problem":"problem","g-what":"what","g-why":"why","h-if":"hif","h-then":"hthen","h-because":"hbecause","other":"other"};
+Object.keys(TEXT).forEach(function(id){
+  var el = $(id); el.value = S[TEXT[id]] || "";
+  el.addEventListener("input", function(){ S[TEXT[id]] = el.value; save(); refresh(); });
 });
+function v(id){ return $(id).value.trim(); }
 
-/* Завдання: 5 полів */
-var tasksBox = $("tasks"), taskInputs = [];
-for (var i = 0; i < 5; i++){
-  var d = document.createElement("div"); d.className = "field";
-  d.innerHTML = '<label class="f" for="t' + i + '">Завдання ' + (i + 1) + (i >= 3 ? " (необов'язково)" : "") + '</label><input type="text" id="t' + i + '">';
-  tasksBox.appendChild(d);
+/* Кнопки-чіпи. single — одна відповідь (рядок), інакше — список. */
+function chips(box, list, key, single){
+  box.innerHTML = "";
+  list.forEach(function(t){
+    var b = document.createElement("button"); b.type = "button"; b.textContent = t; b.dataset.v = t;
+    b.addEventListener("click", function(){
+      if (single) S[key] = S[key] === t ? "" : t;
+      else { var a = arr(key), i = a.indexOf(t); if (i >= 0) a.splice(i, 1); else a.push(t); }
+      save(); paint(box, key, single); refresh();
+      if (box.onpick) box.onpick();
+    });
+    box.appendChild(b);
+  });
+  paint(box, key, single);
 }
-for (var j = 0; j < 5; j++) (function(k){
-  var el = $("t" + k); el.value = sget("t" + k); taskInputs.push(el);
-  el.addEventListener("input", function(){ sset("t" + k, el.value); refresh(); });
-})(j);
-document.querySelectorAll("#verbs button").forEach(function(b){
-  b.addEventListener("click", function(){
-    var target = taskInputs.filter(function(x){ return !x.value.trim(); })[0];
-    if (!target){ taskInputs[4].focus(); return; }
-    target.value = b.textContent + " "; sset(target.id, target.value);
-    target.focus(); target.setSelectionRange(target.value.length, target.value.length); refresh();
+function paint(box, key, single){
+  box.querySelectorAll("button").forEach(function(b){
+    var on = single ? S[key] === b.dataset.v : arr(key).indexOf(b.dataset.v) >= 0;
+    b.setAttribute("aria-pressed", on ? "true" : "false");
   });
-});
+}
 
-/* STEAM */
-var STEAM = [["S","Наука","що досліджуємо, вимірюємо, спостерігаємо"],["T","Технології","які програми, пристрої, сервіси"],
-  ["E","Інженерія","що проєктуємо і збираємо"],["A","Мистецтво","дизайн, вигляд, презентація"],["M","Математика","що обчислюємо, які графіки й таблиці"]];
+/* Крок 1: сфера → готові ідеї */
+chips($("sphere"), Object.keys(IDEAS), "sphere", true);
+function showIdeas(){
+  var list = IDEAS[S.sphere] || [];
+  $("ideas-box").hidden = !list.length;
+  var box = $("ideas"); box.innerHTML = "";
+  list.forEach(function(d){
+    var b = document.createElement("button"); b.type = "button";
+    b.innerHTML = "<b>" + esc(d.t) + "</b>" + esc(d.p);
+    b.setAttribute("aria-pressed", S.idea === d.t ? "true" : "false");
+    b.addEventListener("click", function(){
+      S.idea = d.t; S.title = d.t; S.problem = d.p; S.what = d.w; S.why = d.y; S.hif = d.i; S.hthen = d.n; S.hbecause = d.b;
+      Object.keys(TEXT).forEach(function(id){ $(id).value = S[TEXT[id]] || ""; });
+      save(); showIdeas(); refresh();
+    });
+    box.appendChild(b);
+  });
+}
+$("sphere").onpick = showIdeas;
+showIdeas();
+chips($("evidence"), EVIDENCE, "evidence");
+
+/* Крок 2–3 */
+chips($("when"), WHEN, "when", true);
+chips($("bank"), BANK, "tasks");
+$("bank").onpick = drawTasks;
+function addOwn(){
+  var t = v("own-task"); if (t.split(/\s+/).length < 2) { $("own-task").focus(); return; }
+  arr("tasks").push(t); $("own-task").value = ""; save(); drawTasks(); refresh();
+}
+$("add-task").addEventListener("click", addOwn);
+$("own-task").addEventListener("keydown", function(e){ if (e.key === "Enter") addOwn(); });
+function drawTasks(){
+  var ol = $("task-list"); ol.innerHTML = "";
+  arr("tasks").forEach(function(t, i){
+    var li = document.createElement("li"); li.textContent = t + " ";
+    if (BANK.indexOf(t) < 0){
+      var x = document.createElement("button"); x.type = "button"; x.className = "btn ghost"; x.textContent = "✕";
+      x.style.cssText = "min-height:32px;padding:2px 10px;margin-left:4px";
+      x.setAttribute("aria-label", "Прибрати завдання");
+      x.addEventListener("click", function(){ arr("tasks").splice(i, 1); save(); drawTasks(); refresh(); });
+      li.appendChild(x);
+    }
+    ol.appendChild(li);
+  });
+}
+drawTasks();
+
+/* Крок 4 */
+chips($("htest"), HTEST, "htest");
+
+/* Крок 5: STEM і ресурси */
 var steamBox = $("steam");
 STEAM.forEach(function(s){
-  var lab = document.createElement("label");
-  lab.innerHTML = '<input type="checkbox" id="c' + s[0] + '"><span class="l">' + s[0] + '</span><span style="flex:1"><b>' + s[1] + '</b> — ' + s[2] +
-    '<input type="text" id="x' + s[0] + '" placeholder="Що саме?" hidden></span>';
-  steamBox.appendChild(lab);
-  var cb = lab.querySelector("input[type=checkbox]"), tx = lab.querySelector("input[type=text]");
-  cb.checked = sget("c" + s[0]) === "1"; tx.value = sget("x" + s[0]); tx.hidden = !cb.checked;
-  cb.addEventListener("change", function(){ sset("c" + s[0], cb.checked ? "1" : ""); tx.hidden = !cb.checked; if (cb.checked) tx.focus(); refresh(); });
-  tx.addEventListener("input", function(){ sset("x" + s[0], tx.value); refresh(); });
+  var d = document.createElement("div"); d.className = "letter"; d.dataset.l = s[0];
+  d.innerHTML = "<h3><span>" + s[0] + "</span>" + s[1] + ' <small class="hint">— ' + s[2] + "</small></h3>";
+  var c = document.createElement("div"); c.className = "chips"; d.appendChild(c);
+  steamBox.appendChild(d);
+  chips(c, s[3], "st" + s[0]);
 });
+chips($("res"), RES, "res");
+chips($("help"), HELP, "help");
 
 /* ===== Картка і чекліст ===== */
-function v(id){ return $(id).value.trim(); }
-function esc(s){ return Lesson.esc(s); }
 function lower1(s){ return s ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
-function strip(s, re){ return s.replace(re, "").trim(); }
-function goalText(){
-  var w = v("g-what"), y = strip(v("g-why"), /^щоб\s+/i), t = v("g-when");
-  if (!w) return "";
-  return w + (y ? ", щоб " + y : "") + (t ? " — " + lower1(t) : "") + ".";
+function strip(s, re){ return (s || "").replace(re, "").trim(); }
+function goalOf(d){
+  var y = strip(d.why, /^щоб\s+/i);
+  if (!d.what) return "";
+  return d.what.trim() + (y ? ", щоб " + y : "") + (d.when ? " — " + lower1(d.when) : "") + ".";
 }
-function hypText(){
-  var a = strip(v("h-if"), /^якщо\s+/i), b = strip(v("h-then"), /^то\s+/i), c = strip(v("h-because"), /^(тому що|бо)\s+/i);
+function hypOf(d){
+  var a = strip(d.hif, /^якщо\s+/i), b = strip(d.hthen, /^то\s+/i), c = strip(d.hbecause, /^(тому що|бо)\s+/i);
   if (!a && !b) return "";
   return "Якщо " + a + ", то " + b + (c ? ", тому що " + c : "") + ".";
 }
-function tasks(){ return taskInputs.map(function(x){ return x.value.trim(); }).filter(function(x){ return x.split(/\s+/).length >= 2; }); }
-function steamList(){ return STEAM.filter(function(s){ return $("c" + s[0]).checked; }).map(function(s){ return s[0] + " — " + (v("x" + s[0]) || s[1]); }); }
+function steamOf(d){
+  return STEAM.filter(function(s){ return (d["st" + s[0]] || []).length; })
+    .map(function(s){ return s[0] + " — " + d["st" + s[0]].join(", "); });
+}
+function resOf(d){ return (d.res || []).concat(d.other ? [d.other.trim()] : []); }
 
+function cardHTML(d){
+  function sec(title, html){ return '<div class="sec"><b>' + title + "</b>" + (html || '<span class="empty">ще не заповнено</span>') + "</div>"; }
+  var t = d.tasks || [], ev = d.evidence || [], ht = d.htest || [], r = resOf(d), h = d.help || [];
+  return "<h3>" + (d.title ? esc(d.title) : '<span class="empty">Назва проєкту</span>') + "</h3>" +
+    '<div class="ctx">' + esc(d.sphere || "сфера не обрана") + "</div>" +
+    sec("Проблема", d.problem ? esc(d.problem) + (ev.length ? "<br><i>Звідки відомо:</i> " + esc(ev.join("; ").toLowerCase()) : "") : "") +
+    sec("Мета", esc(goalOf(d))) +
+    sec("Завдання", t.length ? "<ol>" + t.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>" : "") +
+    sec("Гіпотеза", hypOf(d) ? esc(hypOf(d)) + (ht.length ? "<br><i>Як перевіримо:</i> " + esc(ht.join("; ").toLowerCase()) : "") : "") +
+    sec("STEM", steamOf(d).map(esc).join("<br>")) +
+    sec("Ресурси", r.length ? esc(r.join(", ")) + (h.length ? "<br><i>Хто допоможе:</i> " + esc(h.join(", ")) : "") : "");
+}
+
+$("example").innerHTML = cardHTML({
+  title:"Повітря в класі", sphere:"Школа",
+  problem:"У кабінеті 214 взимку задушливо: вікна відкривають рідко, бо ніхто не знає, коли треба провітрити. Після 4-го уроку в багатьох болить голова.",
+  evidence:["Скаржаться учні або вчителі","Опитали людей"],
+  what:"Створити датчик CO₂ зі світловим сигналом для кабінету", why:"учні й учителі знали, коли провітрювати", when:"до кінця квітня",
+  tasks:["Виміряти, як є зараз (до проєкту)","Скласти список матеріалів і бюджет","Зібрати прототип","Запрограмувати прототип","Протестувати прототип тиждень і записати результати"],
+  hif:"у класі буде датчик CO₂ зі світловим сигналом", hthen:"кабінет провітрюватимуть вчасно і рівень CO₂ знизиться", hbecause:"люди не відчувають, коли повітря стає задушливим, а датчик це вимірює",
+  htest:["Порівняємо показники «до» і «після»","Опитаємо 20+ людей"],
+  stS:["досліджуємо повітря чи воду"], stT:["Arduino","датчики"], stE:["макет або корпус"], stM:["графіки й таблиці"],
+  res:["Arduino і датчики","ноутбук"], help:["учитель фізики","завгосп або адміністрація"]
+});
+
+function data(){
+  var d = {}; for (var k in S) d[k] = S[k];
+  Object.keys(TEXT).forEach(function(id){ d[TEXT[id]] = v(id); });
+  return d;
+}
 var checkScore = Lesson.custom(5);
-function checks(){
+function checks(d){
   return [
-    [!!(sget("sphere") && v("title") && v("problem").length >= 20 && v("evidence").length >= 10), "Проблема описана: сфера, назва, що не так і звідки відомо"],
-    [!!(v("g-what") && v("g-why").length >= 5 && v("g-when")), "Мета має три частини: що створимо, навіщо (щоб…) і до коли"],
-    [tasks().length >= 3, "Щонайменше 3 завдання, кожне починається з дії"],
-    [!!(v("h-if") && v("h-then") && v("h-because") && v("h-test")), "Гіпотеза: якщо… то… тому що… і як перевіримо"],
-    [steamList().length >= 2 && STEAM.filter(function(s){ return $("c" + s[0]).checked; }).every(function(s){ return v("x" + s[0]); }), "Щонайменше 2 складові STEM, і для кожної написано, що саме"]
+    [!!(d.sphere && d.title && d.problem.length >= 20 && (d.evidence || []).length), "Проблема: сфера, назва, що не так і звідки відомо"],
+    [!!(d.what && strip(d.why, /^щоб\s+/i).length >= 5 && d.when), "Мета: що створимо, навіщо (щоб…) і до коли"],
+    [(d.tasks || []).length >= 3, "Щонайменше 3 завдання"],
+    [!!(d.hif && d.hthen && d.hbecause && (d.htest || []).length), "Гіпотеза: якщо… то… тому що… і як перевіримо"],
+    [steamOf(d).length >= 2, "Щонайменше 2 складові STEM"]
   ];
 }
 function refresh(){
-  $("goal-preview").textContent = goalText() || "Тут з'явиться твоя мета.";
-  $("hyp-preview").textContent = hypText() || "Тут з'явиться твоя гіпотеза.";
-  var ch = checks();
+  var d = data();
+  $("goal-preview").textContent = goalOf(d) || "Тут з'явиться твоя мета.";
+  $("hyp-preview").textContent = hypOf(d) || "Тут з'явиться твоя гіпотеза.";
+  var ch = checks(d);
   checkScore.set(ch.filter(function(c){ return c[0]; }).length);
   $("checks").innerHTML = ch.map(function(c){ return "<li>" + (c[0] ? "✅ " : "⬜ ") + c[1] + "</li>"; }).join("");
-  function sec(title, html){ return '<div class="sec"><b>' + title + "</b>" + (html || '<span class="empty">ще не заповнено</span>') + "</div>"; }
-  var t = tasks();
-  $("pcard").innerHTML =
-    "<h3>" + (v("title") ? esc(v("title")) : '<span class="empty">Назва проєкту</span>') + "</h3>" +
-    '<div class="ctx">' + esc(sget("sphere") || "сфера не обрана") + "</div>" +
-    sec("Проблема", v("problem") ? esc(v("problem")) + (v("evidence") ? "<br><i>Звідки відомо:</i> " + esc(v("evidence")) : "") : "") +
-    sec("Мета", esc(goalText())) +
-    sec("Завдання", t.length ? "<ol>" + t.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>" : "") +
-    sec("Гіпотеза", hypText() ? esc(hypText()) + (v("h-test") ? "<br><i>Як перевіримо:</i> " + esc(v("h-test")) : "") : "") +
-    sec("STEM", steamList().map(esc).join("<br>")) +
-    sec("Ресурси", v("res") ? esc(v("res")) + (v("help") ? "<br><i>Хто допоможе:</i> " + esc(v("help")) : "") : "");
+  $("pcard").innerHTML = cardHTML(d);
+  document.querySelectorAll(".letter").forEach(function(el){ el.classList.toggle("on", arr("st" + el.dataset.l).length > 0); });
 }
 function cardText(){
-  var t = tasks();
-  return "Назва: " + v("title") + "\nСфера: " + sget("sphere") +
-    "\nПроблема: " + v("problem") + "\nЗвідки відомо: " + v("evidence") +
-    "\nМета: " + goalText() +
-    "\nЗавдання:\n" + t.map(function(x, i){ return "  " + (i + 1) + ". " + x; }).join("\n") +
-    "\nГіпотеза: " + hypText() + "\nЯк перевіримо: " + v("h-test") +
-    "\nSTEM: " + steamList().join("; ") +
-    "\nРесурси: " + v("res") + "\nХто допоможе: " + v("help");
+  var d = data();
+  return "Назва: " + d.title + "\nСфера: " + (d.sphere || "") + (d.idea ? " (за готовою ідеєю «" + d.idea + "»)" : "") +
+    "\nПроблема: " + d.problem + "\nЗвідки відомо: " + (d.evidence || []).join("; ") +
+    "\nМета: " + goalOf(d) +
+    "\nЗавдання:\n" + (d.tasks || []).map(function(x, i){ return "  " + (i + 1) + ". " + x; }).join("\n") +
+    "\nГіпотеза: " + hypOf(d) + "\nЯк перевіримо: " + (d.htest || []).join("; ") +
+    "\nSTEM: " + steamOf(d).join("; ") +
+    "\nРесурси: " + resOf(d).join(", ") + "\nХто допоможе: " + (d.help || []).join(", ");
 }
 refresh();
 
-Lesson.messages.high = "Чудово! У тебе готовий план проєкту на II семестр.";
-Lesson.messages.mid  = "Добрий старт. Доповни пункти чекліста, які ще не позначені.";
-Lesson.messages.low  = "Повернись до розминки і кроків — і картка проєкту складеться.";
+Lesson.messages.high = "Чудово! У вас готовий план проєкту на II семестр.";
+Lesson.messages.mid  = "Добрий старт. Доповніть пункти чекліста, які ще не позначені.";
+Lesson.messages.low  = "Поверніться до кроків 1–5 — і картка проєкту складеться.";
 
 Results.mount("#send", {
   lesson: "STEM-проєкт: Конструктор ідеї",
   details: cardText,
+  team: true,
   check: function(){
     if (!v("title") || !v("g-what") || !v("h-if")) return "Заповни хоча б назву, мету і гіпотезу — тоді картку можна надіслати.";
     return "";

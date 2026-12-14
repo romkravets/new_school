@@ -7,7 +7,8 @@
        lesson: "Назва уроку",
        score:   function(){ return "7 / 10"; },        // необов'язково
        details: function(){ return "текст відповідей"; },
-       check:   function(){ return ""; }               // повернути текст помилки, якщо ще рано надсилати
+       check:   function(){ return ""; },              // повернути текст помилки, якщо ще рано надсилати
+       team:    true                                   // необов'язково: поле «Інші учасники команди»
      });
    Учень бачить поля «Прізвище та ім'я», «Клас» і кнопку «Надіслати вчителю». */
 (function(){
@@ -45,12 +46,19 @@ function mount(sel, opts){
         '<div><label class="f" for="rs-name">Прізвище та ім\'я</label><input type="text" id="rs-name" autocomplete="name" placeholder="Шевченко Тарас"></div>' +
         '<div><label class="f" for="rs-cls">Клас</label><input type="text" id="rs-cls" placeholder="10-А"></div>' +
       '</div>' +
+      (opts.team ? '<div style="margin-top:8px"><label class="f" for="rs-team">Інші учасники команди (якщо працювали разом)</label>' +
+        '<input type="text" id="rs-team" placeholder="Іваненко Оля, Петренко Ігор"></div>' : '') +
       '<div class="row" style="margin-top:12px"><button type="button" class="btn" id="rs-send">Надіслати вчителю</button></div>' +
       '<div class="fb" id="rs-fb" role="status"></div>' +
       '<div class="receipt" id="rs-receipt" hidden></div>' +
     '</div>';
 
-  var name = root.querySelector("#rs-name"), cls = root.querySelector("#rs-cls");
+  var name = root.querySelector("#rs-name"), cls = root.querySelector("#rs-cls"), team = root.querySelector("#rs-team");
+  /* Хто надсилає: «Прізвище Ім'я» або «Прізвище Ім'я; команда: …» */
+  function who(){
+    var t = team ? team.value.trim() : "";
+    return name.value.trim() + (t ? "; команда: " + t : "");
+  }
   var btn = root.querySelector("#rs-send"), fb = root.querySelector("#rs-fb"), rc = root.querySelector("#rs-receipt");
   name.value = load("rs-name"); cls.value = load("rs-cls");
 
@@ -62,7 +70,7 @@ function mount(sel, opts){
     rc.hidden = false;
     rc.innerHTML =
       '<div class="receipt-head">' + (sent ? "✓ Надіслано" : "Результат") + ' · ' + esc(t) + '</div>' +
-      '<div><b>' + esc(name.value.trim()) + '</b>, ' + esc(cls.value.trim()) + '</div>' +
+      '<div><b>' + esc(who()) + '</b>, ' + esc(cls.value.trim()) + '</div>' +
       '<div>' + esc(opts.lesson) + '</div>' +
       (getScore() ? '<div>Бал: <b>' + esc(getScore()) + '</b></div>' : '');
   }
@@ -81,7 +89,7 @@ function mount(sel, opts){
       return;
     }
     var cfg = window.RESULTS_FORM, data = new FormData();
-    data.append(cfg.student, n);
+    data.append(cfg.student, who());
     data.append(cfg.cls, c);
     data.append(cfg.lesson, opts.lesson);
     data.append(cfg.score, getScore());

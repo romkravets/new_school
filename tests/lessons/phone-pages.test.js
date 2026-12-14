@@ -31,6 +31,24 @@ describe("підсумкові заняття на телефонах", () => {
     });
   }
 
+  it("90: класика, сучасні тексти й кіберпастка — разом 30 балів", async () => {
+    const window = await loadPage("90-human-or-ai");
+    const doc = window.document;
+    const tabs = [...doc.querySelectorAll("nav.tabs button[data-tab]")].map(b => b.dataset.tab);
+    expect(tabs).toEqual(["start", "game-tab", "signs", "check-tab", "cases-tab", "cyber-tab", "final"]);
+    expect(max(doc)).toBe(30);
+    expect(doc.querySelector("#check .progress").textContent).toBe("Питання 1 з 6");
+    expect(doc.querySelector("#cyber .progress").textContent).toBe("Питання 1 з 6");
+    // повідомлення-пастка показане як повідомлення, а питання має 3 варіанти
+    expect(doc.querySelector("#cyber .code").hidden).toBe(false);
+    expect(doc.querySelectorAll("#cyber .opt").length).toBe(3);
+    // правильна відповідь у сучасному раунді — текст зі стилем ШІ
+    const right = [...doc.querySelectorAll("#check .opt")].find(o => {
+      o.click(); return o.classList.contains("right");
+    });
+    expect(right).toBeTruthy();
+  });
+
   it("Lesson.custom додає бали до загального рахунку", async () => {
     const window = await loadPage("92-stem-idea");
     const doc = window.document;
@@ -72,6 +90,59 @@ describe("підсумкові заняття на телефонах", () => {
     expect(data.get(cfg.score)).toBe("0 / " + max(doc));
     expect(data.get(cfg.details)).toContain("Загальні слова");
     expect(doc.querySelector("#rs-receipt").textContent).toContain("✓ Надіслано");
+  });
+
+  it("92: приклад картки на старті й повна картка лише натисканнями", async () => {
+    const window = await loadPage("92-stem-idea");
+    const doc = window.document;
+    const click = sel => doc.querySelector(sel).click();
+    const pressed = sel => [...doc.querySelectorAll(sel)];
+    expect(doc.querySelector("#start .pcard").textContent).toContain("Гіпотеза");
+    expect(max(doc)).toBe(13);
+    // сфера → готова ідея заповнює назву, проблему, мету й гіпотезу
+    click('#sphere button[data-v="Школа"]');
+    expect(doc.querySelectorAll("#ideas button").length).toBe(3);
+    click("#ideas button");
+    expect(doc.querySelector("#title").value).not.toBe("");
+    expect(doc.querySelector("#problem").value.length).toBeGreaterThan(20);
+    expect(doc.querySelector("#g-what").value).not.toBe("");
+    expect(doc.querySelector("#h-if").value).not.toBe("");
+    click("#evidence button");
+    click("#when button");
+    pressed("#bank button").slice(0, 3).forEach(b => b.click());
+    expect(doc.querySelectorAll("#task-list li").length).toBe(3);
+    click("#htest button");
+    click('#steam [data-l="S"] button');
+    click('#steam [data-l="T"] button');
+    expect(score(doc)).toBe(5);
+    click("#res button");
+    expect(doc.querySelector("#pcard").textContent).not.toContain("ще не заповнено");
+    // повторне натискання прибирає завдання
+    doc.querySelector("#bank button").click();
+    expect(doc.querySelectorAll("#task-list li").length).toBe(2);
+  });
+
+  it("92: учасники команди потрапляють у поле «Учень»", async () => {
+    const window = await loadPage("92-stem-idea");
+    const doc = window.document;
+    const sent = [];
+    window.fetch = (url, opts) => { sent.push(opts.body); return Promise.resolve({}); };
+    doc.querySelector("#title").value = "Розумна теплиця";
+    doc.querySelector("#g-what").value = "Створити автополив";
+    doc.querySelector("#h-if").value = "поливати за датчиком";
+    doc.querySelector("#rs-name").value = "Шевченко Тарас";
+    doc.querySelector("#rs-cls").value = "10-А";
+    doc.querySelector("#rs-team").value = "Іваненко Оля, Петренко Ігор";
+    doc.querySelector("#rs-send").click();
+    await new Promise(r => setTimeout(r, 0));
+    expect(sent.length).toBe(1);
+    expect(sent[0].get(window.RESULTS_FORM.student)).toBe("Шевченко Тарас; команда: Іваненко Оля, Петренко Ігор");
+    expect(doc.querySelector("#rs-receipt").textContent).toContain("Іваненко Оля");
+  });
+
+  it("без поля команди в інших уроках", async () => {
+    const window = await loadPage("90-human-or-ai");
+    expect(window.document.querySelector("#rs-team")).toBeNull();
   });
 
   it("без налаштованої форми просить зробити скриншот і нічого не надсилає", async () => {
