@@ -128,6 +128,33 @@ window.LESSONS = [
     tags: ["STEM", "захист", "підсумковий тест"]
   },
   {
+    folder: "90-human-or-ai",
+    program: "ai",
+    num: 90,
+    label: "Підсумкове · на телефоні",
+    status: "ready",
+    teacher: false,
+    tags: ["ШІ", "медіаграмотність", "етика"]
+  },
+  {
+    folder: "91-virtual-garland",
+    program: "boards",
+    num: 91,
+    label: "Підсумкове · на телефоні",
+    status: "ready",
+    teacher: false,
+    tags: ["Arduino", "світлодіоди", "цикл for"]
+  },
+  {
+    folder: "92-stem-idea",
+    program: "stem",
+    num: 92,
+    label: "Підсумкове · на телефоні",
+    status: "ready",
+    teacher: false,
+    tags: ["STEM", "проєкт", "гіпотеза"]
+  },
+  {
     folder: "18-py-types",
     program: "inf10deep",
     num: 18,

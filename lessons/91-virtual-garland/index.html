@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Віртуальна гірлянда на Arduino</title>
+<meta name="description" content="Програмуємо новорічну гірлянду з 5 світлодіодів у симуляторі Arduino прямо на телефоні.">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  :root{ --accent: var(--orange); }
+  .ed{width:100%;min-height:230px;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);resize:vertical;tab-size:2;white-space:pre;overflow-x:auto}
+  .keys{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+  .keys button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;min-height:40px;min-width:40px;padding:6px 10px;font:700 15px ui-monospace,Menlo,monospace;cursor:pointer}
+  .keys button:active{background:var(--line)}
+  .lvl-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .badge{flex:0 0 auto;border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px;background:var(--line);color:var(--ink)}
+  .badge.done{background:var(--ok);color:#fff}
+  details{margin-top:10px}
+  summary{cursor:pointer;font-weight:700;color:var(--blue)}
+  .board-wrap{position:sticky;top:52px;z-index:3;margin:10px 0}
+  .msg{margin-top:8px;font-size:14px;border-radius:10px;padding:8px 10px;display:none}
+  .msg.show{display:block}
+  .msg.error{background:var(--badbg)}
+  .msg.warn{background:rgba(250,239,85,.35)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<a class="back" href="../../index.html#boards">← До курсу «Розумні плати»</a>
+
+<header class="hero">
+  <small>Підсумкове заняття · Розумні плати</small>
+  <h1>Віртуальна гірлянда</h1>
+  <p>Плати сьогодні немає — але є симулятор Arduino з 5 світлодіодами прямо в телефоні. Пройди 4 рівні і створи власну новорічну гірлянду.</p>
+  <div class="score" aria-live="polite">Бали: <span data-score>0</span> / <span data-max>0</span></div>
+</header>
+
+<nav class="tabs" aria-label="Розділи">
+  <button data-tab="start">Старт</button>
+  <button data-tab="warm">Розминка</button>
+  <button data-tab="l1">Рівень 1</button>
+  <button data-tab="l2">Рівень 2</button>
+  <button data-tab="l3">Рівень 3</button>
+  <button data-tab="l4">Рівень 4</button>
+  <button data-tab="l5">Своя гірлянда</button>
+  <button data-tab="final">Підсумок</button>
+</nav>
+
+<section class="panel" id="start">
+  <div class="card">
+    <h2>Як працювати</h2>
+    <ul class="tight">
+      <li>У симуляторі 5 світлодіодів на <b>пінах 3, 4, 5, 6, 7</b> — як на макетній платі.</li>
+      <li>Код пишеш у полі редактора. Кнопки над полем вставляють команди, щоб не набирати дужки на телефоні.</li>
+      <li><b>▶ Запустити</b> — подивитися, як працює. <b>✓ Перевірити</b> — зарахувати рівень.</li>
+      <li>Не виходить — відкрий «Підказку». Код зберігається в телефоні, навіть якщо сторінка перезавантажиться.</li>
+      <li>В кінці натисни «Надіслати вчителю».</li>
+    </ul>
+    <div class="tip">Порада: поверни телефон горизонтально — редактор стане ширшим.</div>
+    <div class="row" style="margin-top:14px"><button class="btn" type="button" onclick="Lesson.goTo('warm')">До розминки →</button></div>
+  </div>
+</section>
+
+<section class="panel" id="warm">
+  <div class="card">
+    <h2>Розминка: пригадай команди</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section class="panel" id="l1"><div class="card level" data-level="0"></div></section>
+<section class="panel" id="l2"><div class="card level" data-level="1"></div></section>
+<section class="panel" id="l3"><div class="card level" data-level="2"></div></section>
+<section class="panel" id="l4"><div class="card level" data-level="3"></div></section>
+<section class="panel" id="l5">
+  <div class="card level" data-level="4"></div>
+</section>
+
+<section class="panel" id="final">
+  <div class="card final">
+    <h2>Твій результат</h2>
+    <div class="big"><span data-score>0</span> / <span data-max>0</span></div>
+    <p class="lead" style="margin-top:8px" data-final-msg></p>
+    <div id="status" style="text-align:left"></div>
+  </div>
+  <div class="card">
+    <h3>Рефлексія</h3>
+    <label class="f" for="r1">Яка помилка в коді трапилась у тебе сьогодні і як ти її знайшов?</label>
+    <textarea id="r1" style="min-height:80px"></textarea>
+  </div>
+  <div id="send"></div>
+</section>
+
+<footer>Навчальний інтерактив · результат надсилається лише вчителю · <a href="https://github.com/romkravets">github.com/romkravets</a></footer>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+<script src="../../assets/arduino-sim.js"></script>
+<script src="../../assets/results-config.js"></script>
+<script src="../../assets/results.js"></script>
+<script>
+var PINS = [3,4,5,6,7];
+
+Lesson.quiz("#quiz", [
+  {prompt:"pinMode(5, OUTPUT);", q:"Що робить ця команда?",
+   o:["Вмикає світлодіод на піні 5","Налаштовує пін 5 як вихід, щоб ним можна було керувати","Чекає 5 секунд"], a:1,
+   e:"pinMode пишуть у setup(): вона каже платі, що пін 5 буде виходом. Без неї світлодіод світиться ледь-ледь."},
+  {prompt:"digitalWrite(5, HIGH);", q:"Що станеться?",
+   o:["Світлодіод на піні 5 засвітиться","Світлодіод на піні 5 згасне","Пін 5 стане входом"], a:0,
+   e:"HIGH — подати напругу (увімкнути), LOW — зняти (вимкнути)."},
+  {prompt:"delay(500);", q:"Скільки триває пауза?",
+   o:["500 секунд","Пів секунди","5 секунд"], a:1,
+   e:"delay рахує в мілісекундах: 1000 мс = 1 секунда, отже 500 мс = 0,5 с."},
+  {prompt:"for (int i = 3; i <= 7; i++) {\n  digitalWrite(i, HIGH);\n}", q:"Скільки світлодіодів увімкне цей цикл?",
+   o:["4","5","7"], a:1,
+   e:"i набуває значень 3, 4, 5, 6, 7 — це 5 повторів, і світлодіоди на всіх п'яти пінах засвітяться."}
+]);
+
+/* ===== Рівні ===== */
+function lit(lv){ return lv.map(function(v){ return v > 0.5; }); }
+function singles(res){
+  var seq = [];
+  for (var i = 0; i < res.snaps.length; i++){
+    var l = lit(res.snaps[i].lv), n = l.filter(Boolean).length;
+    if (n > 1) return {multi:true, seq:seq};
+    if (n === 1) seq.push(PINS[l.indexOf(true)]);
+  }
+  return {multi:false, seq:seq};
+}
+function same(a, b){ return a.length === b.length && a.every(function(x, i){ return x === b[i]; }); }
+function seqCheck(target){
+  return function(res){
+    var s = singles(res);
+    if (s.multi) return "Одночасно світяться кілька світлодіодів. У біжучому вогнику горить лише один: після паузи попередній треба вимкнути (LOW).";
+    if (!s.seq.length) return "Жоден світлодіод не засвітився надовго. Чи є delay() після digitalWrite(…, HIGH)?";
+    if (!same(s.seq, target)) return "Твоя програма засвічує по черзі піни " + s.seq.join(", ") + ", а треба " + target.join(", ") + ".";
+    return "";
+  };
+}
+var SETUP = "void setup() {\n  for (int i = 3; i <= 7; i++) {\n    pinMode(i, OUTPUT);\n  }\n}\n\n";
+
+var LEVELS = [
+  {title:"Рівень 1. Вогник біжить назад",
+   task:"Зараз вогник біжить від піна 3 до піна 7. Зміни програму так, щоб він біг <b>у зворотний бік: 7 → 3</b>.",
+   code: SETUP + "void loop() {\n  for (int i = 3; i <= 7; i++) {\n    digitalWrite(i, HIGH);\n    delay(200);\n    digitalWrite(i, LOW);\n  }\n}\n",
+   hint:"Зміни лише рядок з <code>for</code>: почни з 7 (<code>int i = 7</code>), повторюй, поки <code>i &gt;= 3</code>, і зменшуй на 1 (<code>i--</code>).",
+   check: seqCheck([7,6,5,4,3])},
+  {title:"Рівень 2. Знайди помилку: тьмяний світлодіод",
+   task:"Запусти програму: один світлодіод світиться ледь-ледь. Знайди і виправ помилку, щоб усі 5 світились яскраво по черзі 3 → 7.",
+   code:"void setup() {\n  for (int i = 3; i < 7; i++) {\n    pinMode(i, OUTPUT);\n  }\n}\n\nvoid loop() {\n  for (int i = 3; i <= 7; i++) {\n    digitalWrite(i, HIGH);\n    delay(200);\n    digitalWrite(i, LOW);\n  }\n}\n",
+   hint:"Тьмяно світиться пін, для якого не виконано <code>pinMode(…, OUTPUT)</code>. Подивись на умову циклу в <code>setup()</code>: <code>i &lt; 7</code> чи <code>i &lt;= 7</code>?",
+   check:function(res){
+     if (res.warns.some(function(w){ return /тьмяно/.test(w); })) return "Один зі світлодіодів досі світиться тьмяно: для нього не налаштовано pinMode.";
+     return seqCheck([3,4,5,6,7])(res);
+   }},
+  {title:"Рівень 3. Знайди помилку: гірлянда не гасне",
+   task:"Світлодіоди вмикаються по черзі, але не гаснуть. Виправ програму, щоб вийшов біжучий вогник 3 → 7: світиться лише один.",
+   code: SETUP + "void loop() {\n  for (int i = 3; i <= 7; i++) {\n    digitalWrite(i, HIGH);\n    delay(300);\n  }\n}\n",
+   hint:"Після паузи світлодіод треба вимкнути: додай у цикл рядок <code>digitalWrite(i, LOW);</code> після <code>delay(300);</code>.",
+   check: seqCheck([3,4,5,6,7])},
+  {title:"Рівень 4. Усі разом!",
+   task:"Напиши <code>loop()</code>, у якому <b>усі 5 світлодіодів спалахують разом і разом гаснуть — 3 рази поспіль</b>. Підказка: знадобляться два цикли — один, щоб повторити 3 рази, і один, щоб увімкнути всі піни.",
+   code: SETUP + "void loop() {\n  // 1) увімкни всі світлодіоди\n  // 2) пауза\n  // 3) вимкни всі світлодіоди\n  // 4) пауза\n  // повтори це 3 рази\n\n}\n",
+   hint:"Шаблон:<div class='code'>for (int k = 1; k &lt;= 3; k++) {\n  for (int i = 3; i &lt;= 7; i++) digitalWrite(i, HIGH);\n  delay(300);\n  for (int i = 3; i &lt;= 7; i++) digitalWrite(i, LOW);\n  delay(300);\n}\ndelay(1000);</div>",
+   check:function(res){
+     var runs = 0, prevAll = false, sawOff = true;
+     res.snaps.forEach(function(s){
+       var l = lit(s.lv), all = l.every(Boolean), none = !l.some(Boolean);
+       if (all && !prevAll && sawOff){ runs++; sawOff = false; }
+       if (none) sawOff = true;
+       prevAll = all;
+     });
+     if (runs >= 3) return "";
+     if (runs === 0) return "Жодного разу не засвітились усі 5 світлодіодів одночасно (з паузою). Перевір цикл увімкнення і delay() після нього.";
+     return "Усі світлодіоди спалахнули " + runs + " раз(и), а треба 3. Між спалахами має бути пауза, коли всі вимкнені.";
+   }},
+  {title:"Своя новорічна гірлянда",
+   task:"Придумай власний ефект гірлянди: хвиля, «наповнення», блимання через один, плавне розгоряння (<code>analogWrite(пін, 0…255)</code> на пінах 3, 5, 6) — що завгодно. Умови: програма працює без помилок, має щонайменше 4 різні стани світлодіодів і використовує цикл <code>for</code>.",
+   free:true,
+   code: SETUP + "void loop() {\n  // твоя гірлянда\n\n}\n",
+   hint:"Ідеї: «наповнення» — вмикай 3, 4, 5, 6, 7 по черзі й не вимикай, потім вимкни всі. «Через один» — спершу піни 3, 5, 7, потім 4, 6. Можна поєднати кілька ефектів один за одним у loop().",
+   check:function(res, code){
+     if (!/\bfor\s*\(/.test(code)) return "Використай хоча б один цикл for.";
+     var states = {};
+     res.snaps.forEach(function(s){ states[s.lv.map(function(v){ return Math.round(v * 4); }).join("")] = 1; });
+     var n = Object.keys(states).length;
+     if (n < 4) return "Зараз у гірлянди лише " + n + " різних стани(ів). Потрібно щонайменше 4 — додай ще один ефект.";
+     if (!document.getElementById("gname").value.trim()) return "Дай своїй гірлянді назву (поле нижче).";
+     return "";
+   }}
+];
+
+var store = {
+  get:function(k){ try { return localStorage.getItem("garland-" + k); } catch(e){ return null; } },
+  set:function(k, v){ try { localStorage.setItem("garland-" + k, v); } catch(e){} }
+};
+var levelScore = Lesson.custom(LEVELS.length);
+var passed = LEVELS.map(function(_, i){ return store.get("pass" + i) === "1"; });
+var running = null;
+function updateScore(){ levelScore.set(passed.filter(Boolean).length); renderStatus(); }
+
+var KEYS = [["{","{"],["}","}"],["(","("],[")",")"],[";",";"],["<=","<="],[">=",">="],["++","++"],["--","--"],
+  ["HIGH","HIGH"],["LOW","LOW"],["digitalWrite","digitalWrite(i, HIGH);"],["delay","delay(200);"],
+  ["for","for (int i = 3; i <= 7; i++) {\n    \n  }"],["⇥","  "]];
+
+function insertAt(ta, text){
+  var s = ta.selectionStart, e = ta.selectionEnd;
+  ta.value = ta.value.slice(0, s) + text + ta.value.slice(e);
+  var pos = s + text.length;
+  var gap = text.indexOf("\n    \n");
+  if (gap >= 0) pos = s + gap + 5;
+  ta.focus(); ta.setSelectionRange(pos, pos);
+  ta.dispatchEvent(new Event("input"));
+}
+
+document.querySelectorAll(".level").forEach(function(card){
+  var i = +card.dataset.level, L = LEVELS[i];
+  card.innerHTML =
+    '<div class="lvl-head"><h2>' + L.title + '</h2><span class="badge">не пройдено</span></div>' +
+    '<p class="lead">' + L.task + '</p>' +
+    '<div class="board-wrap"><div class="brd"></div></div>' +
+    '<div class="keys"></div>' +
+    '<textarea class="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Код програми"></textarea>' +
+    (L.free ? '<label class="f" for="gname" style="margin-top:10px">Назва твоєї гірлянди</label><input type="text" id="gname" placeholder="Наприклад: Сніжна хвиля">' : '') +
+    '<div class="msg"></div>' +
+    '<div class="row" style="margin-top:10px">' +
+      '<button class="btn run" type="button">▶ Запустити</button>' +
+      '<button class="btn ghost stop" type="button">■ Стоп</button>' +
+      '<button class="btn chk" type="button" style="background:var(--ok)">✓ Перевірити</button>' +
+      '<button class="btn ghost reset" type="button">↺ Почати рівень заново</button>' +
+    '</div>' +
+    '<div class="fb"></div>' +
+    '<details><summary>Підказка</summary><div style="margin-top:6px">' + L.hint + '</div></details>' +
+    '<div class="row nextrow" style="margin-top:12px" hidden><button class="btn" type="button">Далі →</button></div>';
+
+  var brd = ArduinoSim.board(card.querySelector(".brd"), PINS);
+  var ta = card.querySelector(".ed"), msg = card.querySelector(".msg"), fb = card.querySelector(".fb"), badge = card.querySelector(".badge");
+  ta.value = store.get("code" + i) || L.code;
+  if (L.free){ var gn = card.querySelector("#gname"); gn.value = store.get("name") || ""; gn.addEventListener("input", function(){ store.set("name", gn.value); }); }
+  ta.addEventListener("input", function(){ store.set("code" + i, ta.value); });
+  ta.addEventListener("keydown", function(e){ if (e.key === "Tab"){ e.preventDefault(); insertAt(ta, "  "); } });
+
+  var keys = card.querySelector(".keys");
+  KEYS.forEach(function(k){
+    var b = document.createElement("button"); b.type = "button"; b.textContent = k[0];
+    b.addEventListener("mousedown", function(e){ e.preventDefault(); });
+    b.addEventListener("click", function(){ insertAt(ta, k[1]); });
+    keys.appendChild(b);
+  });
+
+  function say(kind, text){ msg.className = "msg show " + kind; msg.textContent = text; }
+  function clearMsg(){ msg.className = "msg"; msg.textContent = ""; }
+  function setBadge(){ badge.textContent = passed[i] ? "пройдено ✓" : "не пройдено"; badge.classList.toggle("done", passed[i]); card.querySelector(".nextrow").hidden = !passed[i]; }
+  setBadge();
+
+  function compile(){
+    try { return ArduinoSim.compile(ta.value); }
+    catch (e){ say("error", "Помилка в коді. " + e.message); return null; }
+  }
+  card.querySelector(".run").addEventListener("click", function(){
+    if (running) running.stop();
+    clearMsg(); fb.className = "fb";
+    var prog = compile(); if (!prog) return;
+    running = ArduinoSim.run(prog, brd, function(kind, text){ say(kind === "error" ? "error" : "warn", (kind === "error" ? "Помилка під час роботи. " : "") + text); });
+  });
+  card.querySelector(".stop").addEventListener("click", function(){ if (running){ running.stop(); running = null; } });
+  card.querySelector(".reset").addEventListener("click", function(){
+    if (running){ running.stop(); running = null; }
+    ta.value = L.code; store.set("code" + i, L.code); clearMsg(); fb.className = "fb";
+  });
+  card.querySelector(".chk").addEventListener("click", function(){
+    clearMsg();
+    var prog = compile(); if (!prog) return;
+    var res = ArduinoSim.dry(prog, PINS);
+    var err = res.error ? "Програма зупинилась з помилкою. " + res.error
+            : res.totalMs === 0 ? "У loop() немає жодного delay() — світлодіоди перемикаються непомітно для ока."
+            : L.check(res, ta.value);
+    if (err){ fb.className = "fb show no"; fb.innerHTML = "<b>Ще ні.</b> " + Lesson.esc(err); return; }
+    passed[i] = true; store.set("pass" + i, "1"); setBadge(); updateScore();
+    fb.className = "fb show ok"; fb.innerHTML = "<b>Зараховано!</b> " + (i < LEVELS.length - 1 ? "Переходь до наступного рівня." : "Чудова гірлянда! Тепер перейди до підсумку і надішли результат.");
+    if (!running){ running = ArduinoSim.run(prog, brd, function(){}); }
+  });
+  card.querySelector(".nextrow button").addEventListener("click", function(){ if (running){ running.stop(); running = null; } Lesson.nextTab(); });
+});
+
+document.querySelectorAll("nav.tabs button").forEach(function(b){
+  b.addEventListener("click", function(){ if (running){ running.stop(); running = null; } });
+});
+
+function renderStatus(){
+  var el = document.getElementById("status");
+  el.innerHTML = '<ul class="tight">' + LEVELS.map(function(L, i){
+    return "<li>" + (passed[i] ? "✅ " : "⬜ ") + L.title + "</li>";
+  }).join("") + "</ul>";
+}
+updateScore();
+
+Lesson.messages.high = "Чудово! Ти впевнено керуєш світлодіодами з коду.";
+Lesson.messages.mid  = "Добрий результат. Повернись до рівнів, які ще не пройдені.";
+Lesson.messages.low  = "Хороший початок. Відкрий підказки в рівнях — з ними вийде.";
+
+Results.mount("#send", {
+  lesson: "Розумні плати: Віртуальна гірлянда",
+  details: function(){
+    var lines = LEVELS.map(function(L, i){ return (passed[i] ? "[+] " : "[-] ") + L.title; });
+    var name = store.get("name") || "";
+    return lines.join("\n") +
+      "\n\nГірлянда «" + name + "»:\n" + (store.get("code4") || "") +
+      "\n\nРефлексія: " + document.getElementById("r1").value.trim();
+  },
+  check: function(){
+    if (document.getElementById("r1").value.trim().length < 10) return "Дай відповідь на запитання рефлексії (одне-два речення).";
+    return "";
+  }
+});
+</script>
+</body>
+</html>

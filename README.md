@@ -20,6 +20,8 @@ documents/rp/LAB_1, LAB_2  PDF лабораторних «Розумних пл�
 assets/boards/             модулі логіки уроків 11–15 курсу «Розумні плати»
 assets/stem/plan.js        логіка уроків 13–16 курсу «STEM-проєкт»
 assets/slides.js, .css      рушій окремих слайдів уроку (slides.html)
+assets/arduino-sim.js      симулятор Arduino з 5 світлодіодами (урок 91)
+assets/results*.js         надсилання результату учня в Google Форму
 tests/                     тести vitest + jsdom (npm test)
 taskbook/index.html        Задачник з автоперевіркою Python
 taskbook/solutions/        еталонні розв'язки <тема>/<id>.py
@@ -29,6 +31,7 @@ scripts/check-tasks.mjs    перевірка еталонів на локаль
 docs/style-guide-interactives.md  гід зі стилю інтерактивів
 scripts/import-mriya.mjs   імпорт XLSX у data/
 teacher/index.html         календарний план учителя
+pidsumok.html              інструкція й QR-коди підсумкових занять на телефонах (уроки 90–92)
 assets/lesson.css          спільні стилі уроків
 assets/lesson.js           вкладки, вправи, бали, режим проєктора
 assets/teacher.css         стилі учительських планів і друку
@@ -61,6 +64,10 @@ lessons/                    готові уроки та картки вчите
 ## Курс «Штучний інтелект і суспільство» (ai): уроки 15–16
 
 `lessons/15-ai-audio` — звук як хвиля (генератор тону з графіком на Web Audio і SVG), синтез мовлення браузерним `speechSynthesis`, задачі ШІ з аудіо, етика голосу, конструктор промпту для музики чи озвучення. `lessons/16-ai-platforms-review` — Canva, Notion і Miro, конвеєр творчого проєкту й підсумковий тест за І семестр з оцінкою з 12. Обидва уроки мають `slides.html`, плани `ai:15`, `ai:16` і тести в `tests/lessons/ai-pages.test.js`.
+
+## Підсумкові заняття на телефонах (уроки 90–92)
+
+`lessons/90-human-or-ai` (ШІ), `91-virtual-garland` (Розумні плати, симулятор `assets/arduino-sim.js`) і `92-stem-idea` (STEM) — самостійні заняття для телефона: `pidsumok.html` дає план на 45 хв і QR-код кожного уроку. Наприкінці учень вписує прізвище й клас і натискає «Надіслати вчителю»: `assets/results.js` відправляє ім'я, клас, урок, бал і відповіді в Google Форму з `assets/results-config.js` (як заповнити — у коментарі файлу). Поки форма не налаштована, учень бачить підказку зробити скриншот. Для власних вправ уроки використовують `Lesson.custom(max)`. Уроки показано на сторінках курсів у блоці «Матеріали курсу» (поле `extras` у `programs.js`).
 
 ## Курс «Інформатика, поглиблений рівень» (inf10deep): уроки 18–25
 

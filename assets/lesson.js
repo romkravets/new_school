@@ -8,6 +8,7 @@
        Lesson.quiz(el, questions)   — вікторина по одному питанню
        Lesson.match(el, config)     — відповідність через випадні списки
        Lesson.sort(el, config)      — віднести кожен приклад до категорії
+       Lesson.custom(max)           — власна вправа: повертає {set(v)} для своїх балів
    Формат даних для кожної вправи описано біля функції нижче. */
 (function(){
 "use strict";
@@ -242,8 +243,15 @@ function sort(root, cfg){
   render();
 }
 
+/* ---------- Власна вправа ----------
+   var ex = Lesson.custom(5);  ex.set(3);   // 3 бали з 5 */
+function custom(max){
+  var id = register(max);
+  return { set: function(v){ setScore(id, v); } };
+}
+
 window.Lesson = {
-  quiz: quiz, match: match, sort: sort,
+  quiz: quiz, match: match, sort: sort, custom: custom,
   goTo: goTo, nextTab: nextTab, esc: esc,
   register: register, addScore: addScore, setScore: setScore,
   messages: messages   // можна змінити тексти підсумку: Lesson.messages.high = "…"

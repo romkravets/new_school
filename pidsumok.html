@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Підсумкові заняття на телефонах — інструкція для вчителя</title>
+<link rel="stylesheet" href="assets/lesson.css">
+<style>
+  :root{ --accent: var(--yellow); }
+  .lesson{display:grid;gap:14px;align-items:start}
+  @media(min-width:640px){ .lesson{grid-template-columns:1fr 180px} }
+  .qr{background:#fff;padding:10px;border-radius:12px;width:180px;height:180px;justify-self:center}
+  .qr img,.qr canvas{width:160px!important;height:160px!important}
+  .link{font:700 14px ui-monospace,Menlo,monospace;word-break:break-all;background:var(--bg);border-radius:8px;padding:6px 8px;display:block;margin:6px 0}
+  .steps{margin:8px 0 0;padding-left:20px}
+  .steps li{margin:6px 0}
+  @media print{ .back,.noprint{display:none} body{background:#fff} .card{break-inside:avoid;border-color:#999} header.hero{background:#fff;border:2px solid #000} }
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html">← Усі уроки</a>
+
+<header class="hero">
+  <small>Інструкція для вчителя</small>
+  <h1>Підсумкові заняття на телефонах</h1>
+  <p>Комп'ютери й плати не потрібні. Учні працюють самостійно на своїх телефонах — завдання, пояснення й перевірка вже всередині сторінок. Результати автоматично приходять учителю.</p>
+</header>
+
+<div class="card">
+  <h2>План уроку (45 хв)</h2>
+  <ol class="steps">
+    <li><b>Початок, 3–5 хв.</b> Покажіть учням QR-код потрібного уроку (з екрана телефона або роздруківки) чи відкрийте завдання в Classroom. Учні відкривають сторінку на своїх телефонах. Хто без телефона — працює в парі.</li>
+    <li><b>Робота, 35 хв.</b> Учні проходять сторінку самостійно, крок за кроком. Пояснювати тему не потрібно: усі підказки є на сторінці. Можна працювати в парах.</li>
+    <li><b>Останні 5 хв.</b> Нагадайте кожному відкрити останню вкладку, вписати прізвище та клас і натиснути <b>«Надіслати вчителю»</b>. Попросіть показати екран із написом <b>«✓ Надіслано»</b>. Якщо не вийшло — учень робить скриншот і здає його в Classroom.</li>
+  </ol>
+  <div class="tip"><b>Якщо щось не працює:</b> оновіть сторінку — введені відповіді й код зберігаються в телефоні. Інтернет потрібен лише для відкриття сторінки та надсилання результату.</div>
+  <div class="row noprint" style="margin-top:12px"><button class="btn ghost" type="button" onclick="window.print()">Роздрукувати цю сторінку</button></div>
+</div>
+
+<div id="list"></div>
+
+<footer>Підготував учитель інформатики · <a href="https://github.com/romkravets">github.com/romkravets</a></footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+var ITEMS = [
+  {folder:"90-human-or-ai", course:"Штучний інтелект і суспільство", title:"Людина чи ШІ?",
+   what:"Гра: у 12 парах текстів учні відрізняють текст людини від тексту ШІ, читають про ознаки ШІ-контенту, розв'язують 6 ситуацій і пишуть коротку рефлексію."},
+  {folder:"91-virtual-garland", course:"Розумні плати", title:"Віртуальна гірлянда",
+   what:"Симулятор Arduino на телефоні: розминка з командами, 4 рівні (змінити код, знайти помилки) і власна новорічна гірлянда."},
+  {folder:"92-stem-idea", course:"STEM-проєкт: від ідеї до втілення", title:"Конструктор ідеї проєкту",
+   what:"Розминка «мета / завдання / гіпотеза», потім учні крок за кроком складають картку власного проєкту на II семестр. Можна в групах по 2–3."}
+];
+var base = location.href.replace(/[^\/]*([?#].*)?$/, "");
+var list = document.getElementById("list");
+ITEMS.forEach(function(it, i){
+  var url = base + "lessons/" + it.folder + "/";
+  var c = document.createElement("div"); c.className = "card";
+  c.innerHTML =
+    '<div class="lesson"><div>' +
+      '<small class="ctx">Урок ' + (i + 1) + ' · ' + it.course + '</small>' +
+      '<h2>' + it.title + '</h2>' +
+      '<p>' + it.what + '</p>' +
+      '<span class="link">' + url + '</span>' +
+      '<a class="btn noprint" href="' + url + '" style="display:inline-block;text-decoration:none;margin-top:4px">Відкрити</a>' +
+    '</div><div class="qr" id="qr' + i + '"></div></div>';
+  list.appendChild(c);
+  try { new QRCode(document.getElementById("qr" + i), {text:url, width:160, height:160, correctLevel:QRCode.CorrectLevel.M}); }
+  catch(e){ document.getElementById("qr" + i).textContent = "QR-код не завантажився — скористайтеся посиланням."; }
+});
+</script>
+</body>
+</html>

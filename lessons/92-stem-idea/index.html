@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Конструктор ідеї STEM-проєкту</title>
+<meta name="description" content="Сформулюй проблему, мету, завдання і гіпотезу свого STEM-проєкту та отримай картку проєкту.">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  :root{ --accent: var(--lime); }
+  textarea{min-height:76px;resize:vertical}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+  .chips button{border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;min-height:40px;padding:6px 14px;font-weight:700;font-size:14px;cursor:pointer}
+  .chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+  .field{margin-top:12px}
+  .preview{margin-top:12px;border-left:4px solid var(--ok);background:var(--okbg);padding:8px 12px;border-radius:0 10px 10px 0;min-height:1.5em}
+  .steam{display:grid;gap:8px;margin-top:8px}
+  .steam label{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px}
+  .steam input[type=checkbox]{width:20px;height:20px;margin-top:2px;flex:0 0 auto}
+  .steam .l{font-weight:900;width:22px;flex:0 0 auto}
+  .steam input[type=text]{margin-top:6px}
+  .pcard{border:2px solid var(--ink);border-radius:var(--r);padding:16px;background:var(--card)}
+  .pcard h3{font-size:20px;margin:0 0 2px}
+  .pcard .sec{margin-top:10px}
+  .pcard .sec b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .pcard ol{margin:4px 0 0;padding-left:20px}
+  .empty{color:var(--bad);font-style:italic}
+  .checks{list-style:none;padding:0;margin:8px 0 0}
+  .checks li{padding:3px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<a class="back" href="../../index.html#stem">← До курсу «STEM-проєкт»</a>
+
+<header class="hero">
+  <small>Підсумкове заняття · STEM-проєкт: від ідеї до втілення</small>
+  <h1>Конструктор ідеї проєкту</h1>
+  <p>Придумай STEM-проєкт на наступний семестр: від проблеми до гіпотези. В кінці отримаєш готову картку проєкту і надішлеш її вчителю.</p>
+  <div class="score" aria-live="polite">Бали: <span data-score>0</span> / <span data-max>0</span></div>
+</header>
+
+<nav class="tabs" aria-label="Розділи">
+  <button data-tab="start">Старт</button>
+  <button data-tab="warm">1. Розминка</button>
+  <button data-tab="s-problem">2. Проблема</button>
+  <button data-tab="s-goal">3. Мета і завдання</button>
+  <button data-tab="s-hyp">4. Гіпотеза</button>
+  <button data-tab="s-steam">5. STEM і ресурси</button>
+  <button data-tab="final">6. Картка</button>
+</nav>
+
+<section class="panel" id="start">
+  <div class="card">
+    <h2>Як працювати</h2>
+    <ul class="tight">
+      <li><b>Розминка:</b> розрізни мету, завдання і гіпотезу на прикладах.</li>
+      <li><b>Кроки 2–5:</b> заповни поля про свій проєкт. Можна працювати в парі чи трійці — тоді кожен надсилає ту саму картку від себе.</li>
+      <li><b>Картка:</b> перевір, чи все заповнено, і натисни «Надіслати вчителю».</li>
+    </ul>
+    <div class="tip">Усе, що ти вписуєш, зберігається в телефоні, тож сторінку можна закривати й відкривати знову.</div>
+    <div class="row" style="margin-top:14px"><button class="btn" type="button" onclick="Lesson.goTo('warm')">Почати →</button></div>
+  </div>
+</section>
+
+<section class="panel" id="warm">
+  <div class="card">
+    <h2>Мета, завдання чи гіпотеза?</h2>
+    <ul class="tight">
+      <li><b>Мета</b> — який результат ми хочемо отримати і навіщо (одна на проєкт).</li>
+      <li><b>Завдання</b> — конкретні кроки до мети; починаються з дієслова: дослідити, зібрати, протестувати.</li>
+      <li><b>Гіпотеза</b> — припущення, яке ми перевіримо: «Якщо…, то…, тому що…».</li>
+    </ul>
+  </div>
+  <div id="sort"></div>
+  <div class="row"><button class="btn" type="button" onclick="Lesson.goTo('s-problem')">До свого проєкту →</button></div>
+</section>
+
+<section class="panel" id="s-problem">
+  <div class="card">
+    <h2>Крок 1. Проблема</h2>
+    <p class="lead">Добрий проєкт починається з реальної проблеми, яку ти бачиш сам: у школі, вдома, у Кременці.</p>
+    <label class="f">Сфера (обери одну)</label>
+    <div class="chips" data-single="sphere">
+      <button type="button">Школа</button><button type="button">Громада й місто</button><button type="button">Екологія</button>
+      <button type="button">Енергія</button><button type="button">Здоров'я і спорт</button><button type="button">Безпека</button>
+      <button type="button">Сільське господарство</button><button type="button">Інше</button>
+    </div>
+    <div class="field"><label class="f" for="title">Робоча назва проєкту</label><input type="text" id="title" placeholder="Наприклад: Розумна теплиця"></div>
+    <div class="field"><label class="f" for="problem">Що саме не так? Кого це стосується?</label><textarea id="problem" placeholder="Наприклад: у шкільних кабінетах взимку то холодно, то задушливо, бо ніхто не знає, коли провітрювати."></textarea></div>
+    <div class="field"><label class="f" for="evidence">Звідки ти знаєш, що це справжня проблема?</label><textarea id="evidence" placeholder="Спостереження, факти, розмова з людьми: «Учні скаржаться на головний біль після 4-го уроку»."></textarea></div>
+    <div class="row" style="margin-top:12px"><button class="btn" type="button" onclick="Lesson.nextTab()">Далі →</button></div>
+  </div>
+</section>
+
+<section class="panel" id="s-goal">
+  <div class="card">
+    <h2>Крок 2. Мета</h2>
+    <p class="lead">Збери мету з трьох частин.</p>
+    <div class="field"><label class="f" for="g-what">Що створимо? (почни з «Створити», «Розробити», «Зібрати»…)</label><input type="text" id="g-what" placeholder="Створити датчик якості повітря для класу"></div>
+    <div class="field"><label class="f" for="g-why">Щоб… (яка користь, для кого)</label><input type="text" id="g-why" placeholder="щоб учні знали, коли провітрювати кабінет"></div>
+    <div class="field"><label class="f" for="g-when">До коли?</label><input type="text" id="g-when" placeholder="до кінця квітня"></div>
+    <div class="preview" id="goal-preview"></div>
+  </div>
+  <div class="card">
+    <h2>Крок 3. Завдання</h2>
+    <p class="lead">Запиши 3–5 кроків до мети. Натисни дієслово, щоб почати з нього наступне завдання.</p>
+    <div class="chips" id="verbs">
+      <button type="button">Дослідити</button><button type="button">Опитати</button><button type="button">Порівняти</button>
+      <button type="button">Спроєктувати</button><button type="button">Зібрати</button><button type="button">Запрограмувати</button>
+      <button type="button">Протестувати</button><button type="button">Покращити</button><button type="button">Презентувати</button>
+    </div>
+    <div id="tasks"></div>
+    <div class="row" style="margin-top:12px"><button class="btn" type="button" onclick="Lesson.nextTab()">Далі →</button></div>
+  </div>
+</section>
+
+<section class="panel" id="s-hyp">
+  <div class="card">
+    <h2>Крок 4. Гіпотеза</h2>
+    <p class="lead">Гіпотеза — це припущення, яке ти перевіриш у проєкті. Вона може не підтвердитись — і це теж результат.</p>
+    <div class="field"><label class="f" for="h-if">Якщо…</label><input type="text" id="h-if" placeholder="у класі буде датчик CO₂ зі світловим сигналом"></div>
+    <div class="field"><label class="f" for="h-then">то…</label><input type="text" id="h-then" placeholder="кабінет провітрюватимуть вчасно і учні менше втомлюватимуться"></div>
+    <div class="field"><label class="f" for="h-because">тому що…</label><input type="text" id="h-because" placeholder="люди не відчувають, коли повітря стає задушливим, а датчик це вимірює"></div>
+    <div class="field"><label class="f" for="h-test">Як перевіримо?</label><input type="text" id="h-test" placeholder="тиждень без датчика і тиждень з ним: порівняємо показники й опитаємо учнів"></div>
+    <div class="preview" id="hyp-preview"></div>
+    <div class="row" style="margin-top:12px"><button class="btn" type="button" onclick="Lesson.nextTab()">Далі →</button></div>
+  </div>
+</section>
+
+<section class="panel" id="s-steam">
+  <div class="card">
+    <h2>Крок 5. Де тут STEM?</h2>
+    <p class="lead">Познач щонайменше дві складові і коротко напиши, що саме буде в проєкті.</p>
+    <div class="steam" id="steam"></div>
+  </div>
+  <div class="card">
+    <h2>Ресурси</h2>
+    <div class="field"><label class="f" for="res">Що знадобиться? (матеріали, прилади, програми)</label><input type="text" id="res" placeholder="Arduino, датчик CO₂, світлодіоди, Google Таблиці"></div>
+    <div class="field"><label class="f" for="help">Хто може допомогти або стати замовником?</label><input type="text" id="help" placeholder="завгосп, учитель фізики, батьки-інженери"></div>
+    <div class="row" style="margin-top:12px"><button class="btn" type="button" onclick="Lesson.nextTab()">До картки →</button></div>
+  </div>
+</section>
+
+<section class="panel" id="final">
+  <div class="card">
+    <h2>Картка проєкту</h2>
+    <p class="lead">Перевір чекліст: кожен пункт — 1 бал. Повернись до кроку й допиши, якщо щось не так.</p>
+    <ul class="checks" id="checks"></ul>
+  </div>
+  <div class="pcard" id="pcard"></div>
+  <div style="margin-top:14px" id="send"></div>
+</section>
+
+<footer>Навчальний інтерактив · результат надсилається лише вчителю · <a href="https://github.com/romkravets">github.com/romkravets</a></footer>
+</div>
+
+<script src="../../assets/lesson.js"></script>
+<script src="../../assets/results-config.js"></script>
+<script src="../../assets/results.js"></script>
+<script>
+Lesson.sort("#sort", {
+  choices: ["Мета","Завдання","Гіпотеза"],
+  items: [
+    {s:"Створити автоматичний полив для шкільних квітів до квітня, щоб рослини не засихали на канікулах", a:0, e:"Це кінцевий результат і користь — мета."},
+    {s:"Дослідити, скільки води потребують різні кімнатні рослини", a:1, e:"Конкретний крок, починається з дієслова — завдання."},
+    {s:"Якщо поливати рослини за сигналом датчика вологості, то вони витрачатимуть менше води, бо полив вмикатиметься лише тоді, коли ґрунт сухий", a:2, e:"Припущення «якщо…, то…, бо…», яке можна перевірити, — гіпотеза."},
+    {s:"Зібрати макет із датчиком вологості та помпою", a:1, e:"Один із кроків до мети — завдання."},
+    {s:"Розробити цифрову дошку оголошень біля входу, щоб учні вчасно дізнавалися шкільні новини", a:0, e:"Що створимо і навіщо — мета."},
+    {s:"Якщо оголошення будуть на екрані біля входу, то учні читатимуть їх частіше, ніж на паперовій дошці", a:2, e:"Це припущення, яке перевіряють опитуванням — гіпотеза."},
+    {s:"Опитати 30 учнів, де вони шукають шкільні новини", a:1, e:"Конкретна дія з вимірюваним обсягом — завдання."},
+    {s:"Протестувати прототип протягом тижня і записати покази", a:1, e:"Крок перевірки — завдання."}
+  ]
+});
+
+/* ===== Збереження полів ===== */
+var KEY = "stemidea-";
+function sget(k){ try { return localStorage.getItem(KEY + k) || ""; } catch(e){ return ""; } }
+function sset(k, v){ try { localStorage.setItem(KEY + k, v); } catch(e){} }
+function $(id){ return document.getElementById(id); }
+var FIELDS = ["title","problem","evidence","g-what","g-why","g-when","h-if","h-then","h-because","h-test","res","help"];
+FIELDS.forEach(function(id){ var el = $(id); el.value = sget(id); el.addEventListener("input", function(){ sset(id, el.value); refresh(); }); });
+
+/* Сфера: одна кнопка */
+var sphereBox = document.querySelector('[data-single="sphere"]');
+sphereBox.querySelectorAll("button").forEach(function(b){
+  b.setAttribute("aria-pressed", sget("sphere") === b.textContent ? "true" : "false");
+  b.addEventListener("click", function(){
+    sphereBox.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", "false"); });
+    b.setAttribute("aria-pressed", "true"); sset("sphere", b.textContent); refresh();
+  });
+});
+
+/* Завдання: 5 полів */
+var tasksBox = $("tasks"), taskInputs = [];
+for (var i = 0; i < 5; i++){
+  var d = document.createElement("div"); d.className = "field";
+  d.innerHTML = '<label class="f" for="t' + i + '">Завдання ' + (i + 1) + (i >= 3 ? " (необов'язково)" : "") + '</label><input type="text" id="t' + i + '">';
+  tasksBox.appendChild(d);
+}
+for (var j = 0; j < 5; j++) (function(k){
+  var el = $("t" + k); el.value = sget("t" + k); taskInputs.push(el);
+  el.addEventListener("input", function(){ sset("t" + k, el.value); refresh(); });
+})(j);
+document.querySelectorAll("#verbs button").forEach(function(b){
+  b.addEventListener("click", function(){
+    var target = taskInputs.filter(function(x){ return !x.value.trim(); })[0];
+    if (!target){ taskInputs[4].focus(); return; }
+    target.value = b.textContent + " "; sset(target.id, target.value);
+    target.focus(); target.setSelectionRange(target.value.length, target.value.length); refresh();
+  });
+});
+
+/* STEAM */
+var STEAM = [["S","Наука","що досліджуємо, вимірюємо, спостерігаємо"],["T","Технології","які програми, пристрої, сервіси"],
+  ["E","Інженерія","що проєктуємо і збираємо"],["A","Мистецтво","дизайн, вигляд, презентація"],["M","Математика","що обчислюємо, які графіки й таблиці"]];
+var steamBox = $("steam");
+STEAM.forEach(function(s){
+  var lab = document.createElement("label");
+  lab.innerHTML = '<input type="checkbox" id="c' + s[0] + '"><span class="l">' + s[0] + '</span><span style="flex:1"><b>' + s[1] + '</b> — ' + s[2] +
+    '<input type="text" id="x' + s[0] + '" placeholder="Що саме?" hidden></span>';
+  steamBox.appendChild(lab);
+  var cb = lab.querySelector("input[type=checkbox]"), tx = lab.querySelector("input[type=text]");
+  cb.checked = sget("c" + s[0]) === "1"; tx.value = sget("x" + s[0]); tx.hidden = !cb.checked;
+  cb.addEventListener("change", function(){ sset("c" + s[0], cb.checked ? "1" : ""); tx.hidden = !cb.checked; if (cb.checked) tx.focus(); refresh(); });
+  tx.addEventListener("input", function(){ sset("x" + s[0], tx.value); refresh(); });
+});
+
+/* ===== Картка і чекліст ===== */
+function v(id){ return $(id).value.trim(); }
+function esc(s){ return Lesson.esc(s); }
+function lower1(s){ return s ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
+function strip(s, re){ return s.replace(re, "").trim(); }
+function goalText(){
+  var w = v("g-what"), y = strip(v("g-why"), /^щоб\s+/i), t = v("g-when");
+  if (!w) return "";
+  return w + (y ? ", щоб " + y : "") + (t ? " — " + lower1(t) : "") + ".";
+}
+function hypText(){
+  var a = strip(v("h-if"), /^якщо\s+/i), b = strip(v("h-then"), /^то\s+/i), c = strip(v("h-because"), /^(тому що|бо)\s+/i);
+  if (!a && !b) return "";
+  return "Якщо " + a + ", то " + b + (c ? ", тому що " + c : "") + ".";
+}
+function tasks(){ return taskInputs.map(function(x){ return x.value.trim(); }).filter(function(x){ return x.split(/\s+/).length >= 2; }); }
+function steamList(){ return STEAM.filter(function(s){ return $("c" + s[0]).checked; }).map(function(s){ return s[0] + " — " + (v("x" + s[0]) || s[1]); }); }
+
+var checkScore = Lesson.custom(5);
+function checks(){
+  return [
+    [!!(sget("sphere") && v("title") && v("problem").length >= 20 && v("evidence").length >= 10), "Проблема описана: сфера, назва, що не так і звідки відомо"],
+    [!!(v("g-what") && v("g-why").length >= 5 && v("g-when")), "Мета має три частини: що створимо, навіщо (щоб…) і до коли"],
+    [tasks().length >= 3, "Щонайменше 3 завдання, кожне починається з дії"],
+    [!!(v("h-if") && v("h-then") && v("h-because") && v("h-test")), "Гіпотеза: якщо… то… тому що… і як перевіримо"],
+    [steamList().length >= 2 && STEAM.filter(function(s){ return $("c" + s[0]).checked; }).every(function(s){ return v("x" + s[0]); }), "Щонайменше 2 складові STEM, і для кожної написано, що саме"]
+  ];
+}
+function refresh(){
+  $("goal-preview").textContent = goalText() || "Тут з'явиться твоя мета.";
+  $("hyp-preview").textContent = hypText() || "Тут з'явиться твоя гіпотеза.";
+  var ch = checks();
+  checkScore.set(ch.filter(function(c){ return c[0]; }).length);
+  $("checks").innerHTML = ch.map(function(c){ return "<li>" + (c[0] ? "✅ " : "⬜ ") + c[1] + "</li>"; }).join("");
+  function sec(title, html){ return '<div class="sec"><b>' + title + "</b>" + (html || '<span class="empty">ще не заповнено</span>') + "</div>"; }
+  var t = tasks();
+  $("pcard").innerHTML =
+    "<h3>" + (v("title") ? esc(v("title")) : '<span class="empty">Назва проєкту</span>') + "</h3>" +
+    '<div class="ctx">' + esc(sget("sphere") || "сфера не обрана") + "</div>" +
+    sec("Проблема", v("problem") ? esc(v("problem")) + (v("evidence") ? "<br><i>Звідки відомо:</i> " + esc(v("evidence")) : "") : "") +
+    sec("Мета", esc(goalText())) +
+    sec("Завдання", t.length ? "<ol>" + t.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>" : "") +
+    sec("Гіпотеза", hypText() ? esc(hypText()) + (v("h-test") ? "<br><i>Як перевіримо:</i> " + esc(v("h-test")) : "") : "") +
+    sec("STEM", steamList().map(esc).join("<br>")) +
+    sec("Ресурси", v("res") ? esc(v("res")) + (v("help") ? "<br><i>Хто допоможе:</i> " + esc(v("help")) : "") : "");
+}
+function cardText(){
+  var t = tasks();
+  return "Назва: " + v("title") + "\nСфера: " + sget("sphere") +
+    "\nПроблема: " + v("problem") + "\nЗвідки відомо: " + v("evidence") +
+    "\nМета: " + goalText() +
+    "\nЗавдання:\n" + t.map(function(x, i){ return "  " + (i + 1) + ". " + x; }).join("\n") +
+    "\nГіпотеза: " + hypText() + "\nЯк перевіримо: " + v("h-test") +
+    "\nSTEM: " + steamList().join("; ") +
+    "\nРесурси: " + v("res") + "\nХто допоможе: " + v("help");
+}
+refresh();
+
+Lesson.messages.high = "Чудово! У тебе готовий план проєкту на II семестр.";
+Lesson.messages.mid  = "Добрий старт. Доповни пункти чекліста, які ще не позначені.";
+Lesson.messages.low  = "Повернись до розминки і кроків — і картка проєкту складеться.";
+
+Results.mount("#send", {
+  lesson: "STEM-проєкт: Конструктор ідеї",
+  details: cardText,
+  check: function(){
+    if (!v("title") || !v("g-what") || !v("h-if")) return "Заповни хоча б назву, мету і гіпотезу — тоді картку можна надіслати.";
+    return "";
+  }
+});
+</script>
+</body>
+</html>

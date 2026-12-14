@@ -348,6 +348,6 @@ describe("головна сторінка курсу", () => {
     await new Promise(r => setTimeout(r, 20));
     const hrefs = [...d.querySelectorAll(".topic")].map(a => a.getAttribute("href"));
     expect(hrefs).toEqual(expect.arrayContaining(["lessons/15-ai-audio/index.html", "lessons/16-ai-platforms-review/index.html"]));
-    expect(d.querySelector('section[aria-label="Матеріали курсу"]')).toBeNull();
+    expect([...d.querySelectorAll('section[aria-label="Матеріали курсу"] a')].map(a => a.getAttribute("href"))).toEqual(["lessons/90-human-or-ai/index.html"]);
   });
 });
